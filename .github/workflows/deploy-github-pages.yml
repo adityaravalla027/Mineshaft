@@ -46,7 +46,7 @@ jobs:
       - name: Verify deployable output and project-relative paths
         run: |
           set -euo pipefail
-          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/maati-192.png dist/icons/maati-512.png; do
+          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/mineshaft.svg dist/icons/mineshaft.svg; do
             test -s "$file" || { echo "Missing required output: $file"; exit 1; }
           done
           test -d dist/assets
