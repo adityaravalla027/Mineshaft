@@ -37,8 +37,9 @@ jobs:
             Cross-Origin-Embedder-Policy: require-corp
           EOF
           test -s www/index.html
-          engine_dir="$(find www -type f -name luanti.js -printf '%h\\n' | head -1)"
-          test -n "$engine_dir"
+          engine_js="$(find www -type f -name luanti.js | head -1)"
+          test -n "$engine_js"
+          engine_dir="$(dirname "$engine_js")"
           test -s "$engine_dir/luanti.wasm"
           test -s "$engine_dir/packs/mineclonia.pack"
           echo "Verified runtime directory: $engine_dir"
