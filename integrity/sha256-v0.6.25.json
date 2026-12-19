@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "package.json",
-      "sha256": "d91f5707eb4b383d8c1778f050201ff5214b63302668fe6b3cb8dc27c1b0247d",
-      "bytes": 823
+      "sha256": "6807ef632a3291328706617a0159aa79454ae0be5604a0fe47f37b70aff62874",
+      "bytes": 531
     },
     {
       "path": "index.html",
@@ -102,8 +102,8 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "285dd5338ada1695dc8bf5deedc05b996868c781db97b02a14fc4cf73e65c4eb",
-      "bytes": 709
+      "sha256": "4807a8423cbb106ebfc62923b72f4c26859259188e0cfb479700725ae34b7339",
+      "bytes": 700
     },
     {
       "path": "scripts/verify-integrity.mjs",
