@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out Mineshaft source
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
         with:
           ref: engine/luanti-wasm-spike
 
