@@ -1,0 +1,124 @@
+{
+  "algorithm": "SHA-256",
+  "format": "mineshaft-integrity-manifest-v1",
+  "version": "0.6.25",
+  "branch": "feature/mineshaft-visual-texture-pack",
+  "note": "Raw UTF-8 file-content hashes. This release manifest intentionally does not hash itself.",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "d91f5707eb4b383d8c1778f050201ff5214b63302668fe6b3cb8dc27c1b0247d",
+      "bytes": 823
+    },
+    {
+      "path": "index.html",
+      "sha256": "faedb1d864e5c06fccb7e938973fd6610bdbe48c486404b0be0c4bd6a17668b2",
+      "bytes": 3142
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "291ef1e23ab64dd708446bad2ca6ac831e4cb0e89213f547d18e0c4fce325d71",
+      "bytes": 16104
+    },
+    {
+      "path": "src/main.js",
+      "sha256": "c80f307fdd2235283f97d5a3b5ba94efdad4613565e5e9591ed8562e66ce3219",
+      "bytes": 15520
+    },
+    {
+      "path": "src/core/config.js",
+      "sha256": "76c646d8a5815e8223ea9ceeb56ca208fdb8c7bb80127af0a25429aea6bc7f38",
+      "bytes": 4113
+    },
+    {
+      "path": "src/world/texture-atlas.js",
+      "sha256": "607fe29284756d549f2355290237fde1218a99638f5109d8da465b0193f4dadb",
+      "bytes": 1028
+    },
+    {
+      "path": "src/world/world.js",
+      "sha256": "0b7d0da2b3f6d487f7e46067e286bfb7a38cf32c5075144ff64e0402659304d5",
+      "bytes": 13382
+    },
+    {
+      "path": "src/player/player.js",
+      "sha256": "bce2f07f68348c1c5f1009d53523ae574f5340b5d34ee70d7093db063f7d8bb3",
+      "bytes": 8975
+    },
+    {
+      "path": "src/entities/life.js",
+      "sha256": "99c3b351e882b6e92a097ea12b74ef1a370a631c4378ed83a120faee2e39094d",
+      "bytes": 6413
+    },
+    {
+      "path": "src/systems/survival.js",
+      "sha256": "ef208a04717ef5e500d2b4bea5130f5bc26ccae4c10906593d7f65ca4927ee2a",
+      "bytes": 1542
+    },
+    {
+      "path": "src/systems/crafting.js",
+      "sha256": "c8424ccc9bc2fb2ca7f4a74117f0067466b1d57ff1a183fea4377c720f784598",
+      "bytes": 4895
+    },
+    {
+      "path": "src/persistence/save.js",
+      "sha256": "e810f198d8feabfa774d5d317034914124437c2b00e715f262244049bd617b40",
+      "bytes": 1991
+    },
+    {
+      "path": "src/ui/hud.js",
+      "sha256": "dc640004d48b99954ebf1b6ef827d51fd5052f9f06b2fa2a206c4ac592ff0f63",
+      "bytes": 8962
+    },
+    {
+      "path": "public/sw.js",
+      "sha256": "18c6abd743251be32cf2648bdb2a641a89b921af40d8833bec8ebce6cf014638",
+      "bytes": 2764
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "0d79ae8b222b8e026e572aa7e4649a0025c924c36ade1792586a32482a79ffe7",
+      "bytes": 678
+    },
+    {
+      "path": "public/textures/mineshaft-atlas.svg",
+      "sha256": "b5003200f44dfa581345a4c6e39d90957c0c95eee3291511d50ba9f24137480e",
+      "bytes": 120031
+    },
+    {
+      "path": "public/textures/items.svg",
+      "sha256": "1d58d4a8a9ad58e6401b91affdb10ac56877b37f2f2e31e51d8a89217d818d98",
+      "bytes": 11592
+    },
+    {
+      "path": "public/textures/texture-pack.json",
+      "sha256": "9a7ca99bf9931dc98b5124e34f61eabffe90aa6ff2b3a6d9960d83d6664034d3",
+      "bytes": 11254
+    },
+    {
+      "path": "tests/texture-atlas-asset.test.js",
+      "sha256": "a03ea2ea8a0ddfb13b214df52be2f313f053672c2cc6db277868ab610ac1c7db",
+      "bytes": 4347
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "sha256": "9e8edf5466247129af5076b9c61a06019e619df857ba95e8d4d0a64aca4114e2",
+      "bytes": 594
+    },
+    {
+      "path": "scripts/verify-integrity.mjs",
+      "sha256": "296fc761758bf8200d66fc2c21dc10a041c8bf095a99f0290b01538a08a4f721",
+      "bytes": 1383
+    },
+    {
+      "path": "docs/BLOCKCRAFT-INTEGRATION.md",
+      "sha256": "dfa29f357060495618ec4fc91374595542ec486cc7093a1a2001e9fa636a26ba",
+      "bytes": 5361
+    },
+    {
+      "path": "README.md",
+      "sha256": "31bf64fbafc37ece838ec8de8f7c1cce769df8f85873c5a0385711bf4fb008d0",
+      "bytes": 34694
+    }
+  ]
+}
