@@ -1,5 +1,5 @@
 /* Mineshaft offline app shell. Gameplay state remains in the browser's local save store. */
-const APP_VERSION = '0.6.24';
+const APP_VERSION = '0.6.25';
 const CACHE_NAME = `maati-app-shell-${APP_VERSION}`;
 const APP_SHELL = [
   './',
@@ -7,6 +7,8 @@ const APP_SHELL = [
   './icons/maati-192.png',
   './icons/maati-512.png',
   './textures/mineshaft-atlas.svg',
+  './textures/items.svg',
+  './textures/texture-pack.json',
 ];
 
 self.addEventListener('install', event => {
