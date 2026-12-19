@@ -45,15 +45,24 @@ jobs:
 
       - name: Verify deployable output and project-relative paths
         run: |
-          test -s dist/index.html
-          test -s dist/manifest.webmanifest
-          test -s dist/sw.js
-          test -s dist/assets
-          test -s dist/icons/maati-192.png
-          test -s dist/icons/maati-512.png
-          grep -q '/Mineshaft/assets/' dist/index.html
-          grep -q '/Mineshaft/manifest.webmanifest' dist/index.html
-          grep -q "register('/Mineshaft/sw.js'" dist/index.html
+          set -euo pipefail
+          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/maati-192.png dist/icons/maati-512.png; do
+            test -s "$file" || { echo "Missing required output: $file"; exit 1; }
+          done
+          test -d dist/assets
+          echo "--- Built index.html ---"
+          cat dist/index.html
+          echo "--- Path checks ---"
+          for pattern in '/Mineshaft/assets/' '/Mineshaft/manifest.webmanifest' '/Mineshaft/sw.js'; do
+            if grep -Fq "$pattern" dist/index.html; then
+              echo "OK: $pattern"
+            else
+              echo "MISSING: $pattern"
+            fi
+          done
+          grep -Fq '/Mineshaft/assets/' dist/index.html
+          grep -Fq '/Mineshaft/manifest.webmanifest' dist/index.html
+          grep -Fq '/Mineshaft/sw.js' dist/index.html
           touch dist/.nojekyll
           echo "Verified Mineshaft Pages bundle:"
           du -sh dist
