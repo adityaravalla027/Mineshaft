@@ -59,3 +59,13 @@ test('the texture pack remains part of the offline app shell', async () => {
   assert.match(worker, /mineshaft-app-shell-/);
   assert.match(worker, /maati-app-shell-/);
 });
+
+test('Cloudflare production build uses the same supported Node and dependency install path', async () => {
+  const workflow = await read('../.github/workflows/cloudflare-deploy.yml');
+  assert.match(workflow, /node-version:\s*24/);
+  assert.match(workflow, /npm install --no-audit --no-fund/);
+  assert.doesNotMatch(workflow, /npm ci|cache: npm/);
+  assert.match(workflow, /npm test/);
+  assert.match(workflow, /npm run build/);
+  assert.match(workflow, /npx wrangler deploy/);
+});
