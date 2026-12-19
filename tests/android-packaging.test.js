@@ -75,3 +75,18 @@ test('the general verification workflow uses the same supported Node major versi
   assert.match(workflow, /node-version:\s*24/);
   assert.match(workflow, /init.defaultObjectFormat sha256/);
 });
+
+test('the local Android debug command creates the native project before syncing', async () => {
+  const pkg = JSON.parse(await read('../package.json'));
+  assert.match(pkg.scripts['android:debug'], /test -d android \|\| npm run android:init/);
+  assert.match(pkg.scripts['android:debug'], /npm run android:sync/);
+  assert.match(pkg.scripts['android:debug'], /assembleDebug/);
+});
+
+test('Android CI verifies the APK signature and exact app identity before upload', async () => {
+  const workflow = await read('../.github/workflows/android-apk.yml');
+  assert.match(workflow, /apksigner.*verify --verbose --print-certs/);
+  assert.match(workflow, /aapt.*dump badging/);
+  assert.match(workflow, /com\.adityaravalla027\.mineshaft/);
+  assert.match(workflow, /application-label:'Mineshaft'/);
+});
