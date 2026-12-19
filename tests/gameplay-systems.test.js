@@ -50,7 +50,7 @@ test('ground movement terminal speed and friction ordering are stable', () => {
 });
 
 test('step-up selects the highest real surface within the configured limit only', () => {
-  assert.equal(chooseStepUpSurface(10, [10.2, 10.6, 10.61, 9.8]), Math.fround(10.6));
+  assert.equal(chooseStepUpSurface(10, [10.2, 10.6, 10.61, 9.8]), 10.6);
   assert.equal(chooseStepUpSurface(10, [10, 10.61, NaN]), null);
 });
 
