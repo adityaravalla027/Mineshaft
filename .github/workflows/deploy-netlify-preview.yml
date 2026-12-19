@@ -37,7 +37,7 @@ jobs:
             Cross-Origin-Embedder-Policy: require-corp
           EOF
           test -s www/index.html
-          engine_dir="$(find www -type f -name luanti.js -printf '%h\n' | head -1)"
+          engine_dir="$(find www -type f -name luanti.js -printf '%h\\n' | head -1)"
           test -n "$engine_dir"
           test -s "$engine_dir/luanti.wasm"
           test -s "$engine_dir/packs/mineclonia.pack"
@@ -46,4 +46,4 @@ jobs:
       - name: Deploy anonymous Netlify preview
         id: deploy
         run: |
-          npx --yes netlify-cli deploy --dir=www --allow-anonymous --message="Mineshaft verified Luanti WASM preview"
+          npx --yes netlify-cli deploy --dir=www --no-build --allow-anonymous --json --message="Mineshaft verified Luanti WASM preview"
