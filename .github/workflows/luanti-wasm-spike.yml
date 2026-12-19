@@ -75,6 +75,19 @@ jobs:
           if source.count(needle) != 1:
               raise SystemExit("Expected one LuantiLauncher construction point; refusing an unsafe patch.")
           page.write_text(source.replace(needle, replacement))
+
+          # libzip defaults to a shared library, but its Emscripten zlib port
+          # is a static archive without PIC. Luanti consumes libzip.a, so build
+          # libzip as static instead of linking non-PIC zlib into libzip.so.
+          libzip = Path("luanti-wasm/build_libzip.sh")
+          build_script = libzip.read_text()
+          needle = "emcmake cmake \\\\n"
+          if build_script.count(needle) != 1:
+              raise SystemExit("Expected one libzip CMake invocation; refusing an unsafe patch.")
+          libzip.write_text(build_script.replace(
+              needle,
+              "emcmake cmake -DBUILD_SHARED_LIBS=OFF \\\\n",
+          ))
           PY
 
       - name: Build Luanti browser runtime and Mineclonia pack
