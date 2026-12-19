@@ -1,6 +1,6 @@
 # Mineshaft — Living Worlds
 
-Version 0.6.25 — adds a complete original pixel-art texture pack for every registered block face and every current inventory item, with offline caching and a catalog; existing gameplay and world-port contracts remain compatible. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+Version 0.6.26 — adds Capacitor 9 Android packaging, an automated debug-APK workflow and a corrected offline install shell. It retains the original pixel-art texture pack for every registered block face and every current inventory item, with offline caching and a catalog; existing gameplay and world-port contracts remain compatible. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
 
 ## 0.6.25 — complete pixel texture pack
 
@@ -353,3 +353,31 @@ This remains an alpha progression tier. Armor, repair/anvil systems, enchantment
 - Added a production GitHub Actions workflow that runs `npm ci`, the full test and SHA-256 verification suite, and `npm run build` before deploying.
 - Deployment is triggered on pushes to `main` or manually through GitHub Actions. Configure repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before enabling deployment.
 - The deployment workflow deliberately fails closed when Cloudflare credentials are absent; it does not publish an unverified build.
+
+
+## 0.6.26 — Android packaging and gameplay audit
+
+- Added Capacitor 9.2.0 for Android WebView packaging. The native wrapper loads the same Vite production build from `dist`; it does not fork or replace the gameplay JavaScript.
+- Added `capacitor.config.json` with the stable Android application ID `com.adityaravalla027.mineshaft`, app label Mineshaft and HTTPS Android scheme.
+- Added `.github/workflows/android-apk.yml`. It installs Node 24 and JDK 21, installs Android SDK API 37, runs the complete Node test and SHA-256 suite, builds Vite, generates/synchronises the Android project, assembles a debug APK and uploads the APK as a workflow artifact.
+- Fixed the PWA icon references: HTML, manifest and offline worker now use the checked-in `public/icons/mineshaft.svg`. The worker cache version is 0.6.26 and removes both the previous MAATI cache prefix and stale Mineshaft caches.
+- Added gameplay regression coverage for fixed-step timing, bounded catch-up, movement equations, step-up limits, voxel DDA selection, seeded terrain determinism and core hunger/respawn logic.
+- Added Android packaging and offline-shell consistency tests.
+- Added `docs/GAMEPLAY-PARITY-AUDIT.md` to distinguish implemented, partial and missing Survival mechanics and list the release gates.
+
+### Android build
+
+The Android build workflow produces an **unsigned-by-owner debug/test APK** signed by the CI debug key for device testing. It is not a Play Store release. To produce a public release APK or AAB, the owner must supply and protect a release keystore and signing credentials, then run the release build and test installation/upgrade on real devices.
+
+Local Android build prerequisites: Node 24+, JDK 21, Android SDK API 37 and Android build tools. Commands:
+
+```bash
+npm install
+npm run build
+npx cap add android      # one-time project generation
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+See `docs/GAMEPLAY-PARITY-AUDIT.md` for the current release-readiness assessment and required gameplay/device QA. A successful CI APK build is a packaging milestone, not proof of commercial-quality game completeness.
