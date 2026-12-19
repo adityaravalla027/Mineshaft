@@ -135,7 +135,7 @@ jobs:
 
           build_dir="$(mktemp -d)"
           cd "$build_dir"
-          bash "$script"
+          bash -x "$script"
 
           release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
           test -s www/index.html
