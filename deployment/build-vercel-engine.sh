@@ -83,7 +83,7 @@ warranties. See the linked license files for their full terms.
 EOF
 
 test -s www/index.html
-release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
+release_dir="$(find www -type f -name luanti.js -printf '%h\n' | head -1)"
 test -n "$release_dir"
 test -s "$release_dir/luanti.js"
 test -s "$release_dir/luanti.wasm"
