@@ -77,3 +77,53 @@
   .survival-hud{z-index:2}
   #hotbar,.touch-actions,#move-pad{z-index:2}
 }
+
+/* 0.6.25 original pixel-art item sprite sheet */
+.hotbar-slot .item-icon,.inventory-item .item-icon{
+  display:block;width:32px;height:32px;flex:none;
+  background-image:url('/textures/items.svg');
+  background-repeat:no-repeat;background-size:256px 192px;
+  image-rendering:pixelated;font-size:0;line-height:0;
+}
+.inventory-item .item-icon{margin-top:4px}
+.item-icon[data-icon="GRASS"]{background-position:-0px -0px}
+.item-icon[data-icon="DIRT"]{background-position:-32px -0px}
+.item-icon[data-icon="STONE"]{background-position:-64px -0px}
+.item-icon[data-icon="COBBLESTONE"]{background-position:-96px -0px}
+.item-icon[data-icon="WOOD"]{background-position:-128px -0px}
+.item-icon[data-icon="LEAVES"]{background-position:-160px -0px}
+.item-icon[data-icon="SAND"]{background-position:-192px -0px}
+.item-icon[data-icon="COAL"]{background-position:-224px -0px}
+.item-icon[data-icon="IRON_ORE"]{background-position:-0px -32px}
+.item-icon[data-icon="CLAY"]{background-position:-32px -32px}
+.item-icon[data-icon="PLANKS"]{background-position:-64px -32px}
+.item-icon[data-icon="CRAFTING_TABLE"]{background-position:-96px -32px}
+.item-icon[data-icon="FURNACE"]{background-position:-128px -32px}
+.item-icon[data-icon="SNOW"]{background-position:-160px -32px}
+.item-icon[data-icon="SANDSTONE"]{background-position:-192px -32px}
+.item-icon[data-icon="MUD"]{background-position:-224px -32px}
+.item-icon[data-icon="FARMLAND"]{background-position:-0px -64px}
+.item-icon[data-icon="WHEAT_CROP"]{background-position:-32px -64px}
+.item-icon[data-icon="HAY"]{background-position:-64px -64px}
+.item-icon[data-icon="TORCH"]{background-position:-96px -64px}
+.item-icon[data-icon="STICKS"]{background-position:-128px -64px}
+.item-icon[data-icon="WOODEN_PICKAXE"]{background-position:-160px -64px}
+.item-icon[data-icon="WOODEN_AXE"]{background-position:-192px -64px}
+.item-icon[data-icon="WOODEN_SWORD"]{background-position:-224px -64px}
+.item-icon[data-icon="WOODEN_SHOVEL"]{background-position:-0px -96px}
+.item-icon[data-icon="WOODEN_HOE"]{background-position:-32px -96px}
+.item-icon[data-icon="STONE_PICKAXE"]{background-position:-64px -96px}
+.item-icon[data-icon="STONE_AXE"]{background-position:-96px -96px}
+.item-icon[data-icon="STONE_SWORD"]{background-position:-128px -96px}
+.item-icon[data-icon="STONE_SHOVEL"]{background-position:-160px -96px}
+.item-icon[data-icon="STONE_HOE"]{background-position:-192px -96px}
+.item-icon[data-icon="IRON_INGOT"]{background-position:-224px -96px}
+.item-icon[data-icon="IRON_PICKAXE"]{background-position:-0px -128px}
+.item-icon[data-icon="IRON_AXE"]{background-position:-32px -128px}
+.item-icon[data-icon="IRON_SWORD"]{background-position:-64px -128px}
+.item-icon[data-icon="IRON_SHOVEL"]{background-position:-96px -128px}
+.item-icon[data-icon="IRON_HOE"]{background-position:-128px -128px}
+.item-icon[data-icon="WHEAT"]{background-position:-160px -128px}
+.item-icon[data-icon="WHEAT_SEEDS"]{background-position:-192px -128px}
+.item-icon[data-icon="RAW_MEAT"]{background-position:-224px -128px}
+.item-icon[data-icon="COOKED_MEAT"]{background-position:-0px -160px}
