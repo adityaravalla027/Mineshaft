@@ -12,8 +12,8 @@
     },
     {
       "path": ".github/workflows/cloudflare-deploy.yml",
-      "sha256": "a48d5be3cb7e509d5e2c9c86ef7e965eba4cb877b1ac4637e0b3243c271fd1d6",
-      "bytes": 867
+      "sha256": "09b2ab98ccc3d3c57286b48ea31fe59951d986081256b0e27cc40369929f1577",
+      "bytes": 872
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -142,8 +142,8 @@
     },
     {
       "path": "tests/android-packaging.test.js",
-      "sha256": "aa962bfb9b165eab4ab2818ce0aca3119cd6cd129783a8e137207c5e0ca08d1b",
-      "bytes": 2663
+      "sha256": "4609678af4d85e34197e3380a6cb8800d81655d1e10d2cf56ba4e4b9f4cfcbcd",
+      "bytes": 3146
     },
     {
       "path": "tests/gameplay-systems.test.js",
