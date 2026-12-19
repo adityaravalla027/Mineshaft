@@ -69,3 +69,9 @@ test('Cloudflare production build uses the same supported Node and dependency in
   assert.match(workflow, /npm run build/);
   assert.match(workflow, /npx wrangler deploy/);
 });
+
+test('the general verification workflow uses the same supported Node major version', async () => {
+  const workflow = await read('../.github/workflows/verify.yml');
+  assert.match(workflow, /node-version:\s*24/);
+  assert.match(workflow, /init.defaultObjectFormat sha256/);
+});
