@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/mineshaft.svg dist/_headers; do
+          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/mineshaft.svg dist/art/mineshaft-frontier.svg dist/_headers; do
             test -s "$file" || { echo "::error::Missing required build output: $file"; exit 1; }
           done
           test -d dist/assets

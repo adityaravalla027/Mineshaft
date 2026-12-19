@@ -307,14 +307,14 @@ test('0.6.24 frontier artwork and interface are wired into the responsive offlin
   const artwork = path.join(projectRoot, 'public/art/mineshaft-frontier.svg');
   assert.ok(fs.existsSync(artwork), 'the original frontier artwork must exist in public assets');
   const svg = fs.readFileSync(artwork, 'utf8');
-  assert.match(svg, /<svg[\\s\\S]*viewBox="0 0 1600 900"/);
-  assert.match(svg, /role="img"/);
-  assert.match(css, /#start-screen[\\s\\S]*?mineshaft-frontier\\.svg/);
+  assert.ok(svg.includes('<svg') && svg.includes('viewBox="0 0 1600 900"'));
+  assert.ok(svg.includes('role="img"'));
+  assert.ok(css.includes('#start-screen') && css.includes('mineshaft-frontier.svg'));
   for (const selector of ['.survival-hud', '#hotbar', '#inventory-panel', '#pause-panel', '#touch-controls']) {
     assert.ok(css.includes(selector), `missing styled interface region: ${selector}`);
   }
-  assert.match(serviceWorker, /APP_VERSION = '0\\.6\\.24'/);
-  assert.match(serviceWorker, /art\\/mineshaft-frontier\\.svg/);
-  assert.match(serviceWorker, /url\\.pathname\\.startsWith\\(\\`\\$\\{BASE_PATH\\}art\\/\\`\\)/);
-  assert.match(html, /Mineshaft — Living Worlds/);
+  assert.ok(serviceWorker.includes("APP_VERSION = '0.6.24'"));
+  assert.ok(serviceWorker.includes('art/mineshaft-frontier.svg'));
+  assert.ok(serviceWorker.includes('`${BASE_PATH}art/`'));
+  assert.ok(html.includes('<title>Mineshaft — Living Worlds</title>'));
 });

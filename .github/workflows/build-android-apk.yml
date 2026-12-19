@@ -78,7 +78,8 @@ jobs:
           unzip -l "$apk" > /tmp/mineshaft-apk-files.txt
           grep -q 'assets/public/index.html' /tmp/mineshaft-apk-files.txt
           grep -q 'assets/public/assets/' /tmp/mineshaft-apk-files.txt
-          echo "Installable APK verified:"
+          grep -q 'assets/public/art/mineshaft-frontier.svg' /tmp/mineshaft-apk-files.txt
+          echo "Installable APK verified (including frontier artwork):"
           ls -lh "$apk"
           sha256sum "$apk"
 
