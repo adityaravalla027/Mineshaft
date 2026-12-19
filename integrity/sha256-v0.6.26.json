@@ -1,0 +1,164 @@
+{
+  "algorithm": "SHA-256",
+  "format": "mineshaft-integrity-manifest-v1",
+  "version": "0.6.26",
+  "branch": "feature/mineshaft-visual-texture-pack",
+  "note": "Raw UTF-8 file-content hashes for the release source, configuration, workflows, tests, documentation and assets. This manifest intentionally does not hash itself or historical manifests.",
+  "files": [
+    {
+      "path": ".github/workflows/android-apk.yml",
+      "sha256": "c345d917ebf3a1f6bd738453bcaca2e414a4b97346fa41a2f99c3b776ff99d9f",
+      "bytes": 3436
+    },
+    {
+      "path": ".github/workflows/cloudflare-deploy.yml",
+      "sha256": "f004b3bb11a3caee63aa84eaa6532e6e2a905325a73d041e0b5573577db50c5a",
+      "bytes": 872
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "sha256": "2ae5c28c8959b2ff169bd1a9a70a3687238cdd4dcbe492fd448eecd59fcddd38",
+      "bytes": 700
+    },
+    {
+      "path": "capacitor.config.json",
+      "sha256": "bdaae7bbc58e4abe6b7d5f29cc49abf6cf485a917f9935785abee82e2dbeda24",
+      "bytes": 142
+    },
+    {
+      "path": "docs/BLOCKCRAFT-INTEGRATION.md",
+      "sha256": "dfa29f357060495618ec4fc91374595542ec486cc7093a1a2001e9fa636a26ba",
+      "bytes": 5361
+    },
+    {
+      "path": "docs/GAMEPLAY-PARITY-AUDIT.md",
+      "sha256": "e2d7ec88e992c88d7ba9e448f01164261b14ec9abeb799cae62ac5379ceeea43",
+      "bytes": 6543
+    },
+    {
+      "path": "index.html",
+      "sha256": "41ce4d102e08084e0bb17186e202f8e2aa3bc47fb2e741260dc8e6c5f2194f0c",
+      "bytes": 3069
+    },
+    {
+      "path": "package.json",
+      "sha256": "71618ee17414cc27f72241f466bea61961a153fabcbf1f369559d373c0b9f5c5",
+      "bytes": 843
+    },
+    {
+      "path": "public/icons/mineshaft.svg",
+      "sha256": "4bf0b8bf6afa67d8b2a430fc05f5a513d17af5d2cad367ea9c9286f6866efd24",
+      "bytes": 1403
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "85bbcc1551451b7a61d9cbaddb330a6a13646e0f0b8f34d5342eb94dc2423197",
+      "bytes": 522
+    },
+    {
+      "path": "public/sw.js",
+      "sha256": "85e9f6bed122e3e0bc6c76c4bb82e644b34d59a30d59a75fcacee6a2b26ba292",
+      "bytes": 2786
+    },
+    {
+      "path": "public/textures/items.svg",
+      "sha256": "1d58d4a8a9ad58e6401b91affdb10ac56877b37f2f2e31e51d8a89217d818d98",
+      "bytes": 11592
+    },
+    {
+      "path": "public/textures/mineshaft-atlas.svg",
+      "sha256": "b5003200f44dfa581345a4c6e39d90957c0c95eee3291511d50ba9f24137480e",
+      "bytes": 120031
+    },
+    {
+      "path": "public/textures/texture-pack.json",
+      "sha256": "9a7ca99bf9931dc98b5124e34f61eabffe90aa6ff2b3a6d9960d83d6664034d3",
+      "bytes": 11254
+    },
+    {
+      "path": "README.md",
+      "sha256": "599dba9bb35ac1b69e54843a275836a09d9777588a235f5c904dca57ab77c64d",
+      "bytes": 37583
+    },
+    {
+      "path": "scripts/verify-integrity.mjs",
+      "sha256": "6acf1cf194ee1ed61adff67672243f137a8962ff92cd7477be3e18b7d7f7b9fd",
+      "bytes": 1383
+    },
+    {
+      "path": "src/core/config.js",
+      "sha256": "76c646d8a5815e8223ea9ceeb56ca208fdb8c7bb80127af0a25429aea6bc7f38",
+      "bytes": 4113
+    },
+    {
+      "path": "src/entities/life.js",
+      "sha256": "99c3b351e882b6e92a097ea12b74ef1a370a631c4378ed83a120faee2e39094d",
+      "bytes": 6413
+    },
+    {
+      "path": "src/main.js",
+      "sha256": "c80f307fdd2235283f97d5a3b5ba94efdad4613565e5e9591ed8562e66ce3219",
+      "bytes": 15520
+    },
+    {
+      "path": "src/persistence/save.js",
+      "sha256": "e810f198d8feabfa774d5d317034914124437c2b00e715f262244049bd617b40",
+      "bytes": 1991
+    },
+    {
+      "path": "src/player/player.js",
+      "sha256": "bce2f07f68348c1c5f1009d53523ae574f5340b5d34ee70d7093db063f7d8bb3",
+      "bytes": 8975
+    },
+    {
+      "path": "src/style.css",
+      "sha256": "291ef1e23ab64dd708446bad2ca6ac831e4cb0e89213f547d18e0c4fce325d71",
+      "bytes": 16104
+    },
+    {
+      "path": "src/systems/crafting.js",
+      "sha256": "c8424ccc9bc2fb2ca7f4a74117f0067466b1d57ff1a183fea4377c720f784598",
+      "bytes": 4895
+    },
+    {
+      "path": "src/systems/survival.js",
+      "sha256": "ef208a04717ef5e500d2b4bea5130f5bc26ccae4c10906593d7f65ca4927ee2a",
+      "bytes": 1542
+    },
+    {
+      "path": "src/ui/hud.js",
+      "sha256": "dc640004d48b99954ebf1b6ef827d51fd5052f9f06b2fa2a206c4ac592ff0f63",
+      "bytes": 8962
+    },
+    {
+      "path": "src/world/texture-atlas.js",
+      "sha256": "607fe29284756d549f2355290237fde1218a99638f5109d8da465b0193f4dadb",
+      "bytes": 1028
+    },
+    {
+      "path": "src/world/world.js",
+      "sha256": "0b7d0da2b3f6d487f7e46067e286bfb7a38cf32c5075144ff64e0402659304d5",
+      "bytes": 13382
+    },
+    {
+      "path": "tests/android-packaging.test.js",
+      "sha256": "f8164c52d01af407109d251c94017f426536b38c7b6e9c95cb2a26e26240c32d",
+      "bytes": 4223
+    },
+    {
+      "path": "tests/gameplay-systems.test.js",
+      "sha256": "9bbead4b4eef39e277b5f5a09f222ab8f7af034955428260b275d93afc5cb180",
+      "bytes": 4972
+    },
+    {
+      "path": "tests/texture-atlas-asset.test.js",
+      "sha256": "caf30d40beb02e0966aad4a039cb76d48c7f068bc7deb7007aee9c6d7590a2c4",
+      "bytes": 4347
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha256": "ea95a78ca35b90a4dbd35eeae34683c44e66c851b6cd1d8869cb3ef43769371f",
+      "bytes": 219
+    }
+  ]
+}

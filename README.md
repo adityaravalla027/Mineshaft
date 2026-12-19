@@ -1,6 +1,21 @@
-# MAATI — Living Worlds
+# Mineshaft — Living Worlds
 
-Version 0.6.23 — all 0.6.22 gameplay plus an installable offline app shell, same-origin asset caching, safe-area-aware touch layouts and reduced-motion support (`maati.world-port/5`). An original browser-based voxel sandbox inspired by block-building survival games, with an Indian monsoon-frontier setting.
+Version 0.6.26 — adds Capacitor 9 Android packaging, an automated debug-APK workflow and a corrected offline install shell. It retains the original pixel-art texture pack for every registered block face and every current inventory item, with offline caching and a catalog; existing gameplay and world-port contracts remain compatible. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+
+## 0.6.25 — complete pixel texture pack
+
+- Added 78 hand-authored 16×16 block-face tiles covering all 26 registered block IDs: top, side and bottom. Textures include grass cap and soil, layered dirt, stone and ore seams, cobble joints, log rings and bark, leaves, water highlights, workbench/furnace details, snow, sandstone, monsoon mud, furrowed farmland, crop stages, hay and torch details.
+- Added 41 original item sprites covering blocks, materials, food, seeds, ingots and wooden/stone/iron tools.
+- Wired the sprite sheet into hotbar and inventory icons through the HUD presentation layer; gameplay item IDs and inventory data remain unchanged.
+- Added `public/textures/texture-pack.json` with exact block-face UV and item-icon coordinates.
+- Updated offline precache for the block atlas, item atlas and catalog. Added asset-coverage tests and refreshed the SHA-256 release manifest.
+
+## 0.6.24 — original pixel texture atlas
+
+- Added a dedicated 8-column, 10-row original SVG pixel-art atlas covering the current 26 block IDs and their top/side/bottom faces.
+- Updated the presentation-only `createBlockAtlas()` adapter to load the SVG while preserving its `texture` and `tileUV(blockId, face)` contract; world chunk meshing and gameplay systems remain unchanged.
+- Added nearest-neighbour filtering, sRGB texture color handling and offline cache coverage for the atlas asset.
+- Updated app identity and install metadata to Mineshaft.
 
 ## 0.6.23 — installable offline shell and responsive polish
 
@@ -42,6 +57,13 @@ npm run build
 npm run preview
 ```
 
+## Texture pack
+
+- Block atlas: `public/textures/mineshaft-atlas.svg` (128×160; 8×10 tiles at 16×16).
+- Item atlas: `public/textures/items.svg` (128×96; 8 columns of 16×16 icons).
+- Catalog and coordinate map: `public/textures/texture-pack.json`.
+- Release integrity: `integrity/sha256-v0.6.26.json`.
+
 ## Current systems
 
 - Deterministic seeded terrain with monsoon grassland, dry grassland, dense forest and highland biomes.
@@ -79,6 +101,10 @@ npm run preview
 Desktop: WASD move, mouse look, Space jump, Shift sprint, left click mine/attack, right click place, E inventory, Q talk, R attack nearby animals, F eat.
 
 Touch: left movement pad, drag right side to look, and on-screen jump/mine/place/talk/eat controls.
+
+## Reference-game integration status
+
+The Blockcraft reference is a feature specification, not a second game runtime. Existing Mineshaft modules already implement terrain, mining, placement, crafting, survival, day/night, local persistence, villagers, livestock and basic night-creature pursuit. Do not duplicate these systems with a standalone per-block-mesh scene. The next major work is deeper creature state machines and combat, authored exploration/progression, dungeons and server-authoritative multiplayer. Multiplayer is not currently implemented. A browser client must use secure same-origin `wss:` on HTTPS, and a server must validate movement, block edits, inventory and combat; never trust client-authored world state.
 
 ## Known limitations
 
@@ -320,3 +346,38 @@ This remains an alpha progression tier. Armor, repair/anvil systems, enchantment
 - Equip a hoe and use the place action while targeting grass or dirt to till it.
 - Keep water within four horizontal blocks of farmland. Wheat grows through five visible block stages while the player is near the farm.
 - Harvest early crops for seeds; mature wheat yields wheat and additional seeds. Crop stage is saved as a voxel edit.
+
+## 0.6.26 — Cloudflare production deployment
+
+- Added a Wrangler configuration for the Vite production bundle using Cloudflare Workers Static Assets and SPA fallback routing.
+- Added a production GitHub Actions workflow that runs `npm ci`, the full test and SHA-256 verification suite, and `npm run build` before deploying.
+- Deployment is triggered on pushes to `main` or manually through GitHub Actions. Configure repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before enabling deployment.
+- The deployment workflow deliberately fails closed when Cloudflare credentials are absent; it does not publish an unverified build.
+
+
+## 0.6.26 — Android packaging and gameplay audit
+
+- Added Capacitor 9.2.0 for Android WebView packaging. The native wrapper loads the same Vite production build from `dist`; it does not fork or replace the gameplay JavaScript.
+- Added `capacitor.config.json` with the stable Android application ID `com.adityaravalla027.mineshaft`, app label Mineshaft and HTTPS Android scheme.
+- Added `.github/workflows/android-apk.yml`. It installs Node 24 and JDK 21, installs Android SDK API 37, runs the complete Node test and SHA-256 suite, builds Vite, generates/synchronises the Android project, assembles a debug APK and uploads the APK as a workflow artifact.
+- Fixed the PWA icon references: HTML, manifest and offline worker now use the checked-in `public/icons/mineshaft.svg`. The worker cache version is 0.6.26 and removes both the previous MAATI cache prefix and stale Mineshaft caches.
+- Added gameplay regression coverage for fixed-step timing, bounded catch-up, movement equations, step-up limits, voxel DDA selection, seeded terrain determinism and core hunger/respawn logic.
+- Added Android packaging and offline-shell consistency tests.
+- Added `docs/GAMEPLAY-PARITY-AUDIT.md` to distinguish implemented, partial and missing Survival mechanics and list the release gates.
+
+### Android build
+
+The Android build workflow produces an **unsigned-by-owner debug/test APK** signed by the CI debug key for device testing. It is not a Play Store release. To produce a public release APK or AAB, the owner must supply and protect a release keystore and signing credentials, then run the release build and test installation/upgrade on real devices.
+
+Local Android build prerequisites: Node 24+, JDK 21, Android SDK API 37 and Android build tools. Commands:
+
+```bash
+npm install
+npm run build
+npx cap add android      # one-time project generation
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+See `docs/GAMEPLAY-PARITY-AUDIT.md` for the current release-readiness assessment and required gameplay/device QA. A successful CI APK build is a packaging milestone, not proof of commercial-quality game completeness.

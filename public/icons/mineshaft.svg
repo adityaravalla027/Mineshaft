@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Mineshaft</title>
+  <rect width="512" height="512" rx="88" fill="#17251d"/>
+  <path d="M92 152 194 95l126 8 107 64-103 63-125-8z" fill="#314a36" stroke="#a9bb8b" stroke-width="12" stroke-linejoin="round"/>
+  <path d="m194 95 5 127-104-70v135l105 62 124-72V166" fill="#263c2d" stroke="#a9bb8b" stroke-width="12" stroke-linejoin="round"/>
+  <path d="m320 230 107-63v135l-107 63z" fill="#1d3024" stroke="#a9bb8b" stroke-width="12" stroke-linejoin="round"/>
+  <path d="m111 128 81-43 150 8 61 37" fill="none" stroke="#e9c98a" stroke-width="28" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="m125 119 88-38 95 7 78 39-45 28-80-9-78-8-58 30" fill="none" stroke="#e9c98a" stroke-width="30" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M250 83 383 31" fill="none" stroke="#e9c98a" stroke-width="30" stroke-linecap="square"/>
+  <path d="m220 280 50-29 49 28v57l-49 29-50-29z" fill="#c38b4c" stroke="#e8c98a" stroke-width="10" stroke-linejoin="round"/>
+  <path d="m270 251 0 114m49-86-49 29-50-28" fill="none" stroke="#75492f" stroke-width="10"/>
+  <path d="m92 337 103-60v99l-103 60z" fill="#344d35" stroke="#a9bb8b" stroke-width="12" stroke-linejoin="round"/>
+  <path d="m195 376 124-72v100l-124 72z" fill="#24392a" stroke="#a9bb8b" stroke-width="12" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "appId": "com.adityaravalla027.mineshaft",
+  "appName": "Mineshaft",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
