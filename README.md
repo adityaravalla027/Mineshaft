@@ -62,7 +62,7 @@ npm run preview
 - Block atlas: `public/textures/mineshaft-atlas.svg` (128×160; 8×10 tiles at 16×16).
 - Item atlas: `public/textures/items.svg` (128×96; 8 columns of 16×16 icons).
 - Catalog and coordinate map: `public/textures/texture-pack.json`.
-- Release integrity: `integrity/sha256-v0.6.25.json`.
+- Release integrity: `integrity/sha256-v0.6.26.json`.
 
 ## Current systems
 
