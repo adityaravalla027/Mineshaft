@@ -106,7 +106,7 @@ test('survival defeat restores player to safe state and increments deaths', () =
   const system = new SurvivalSystem();
   const safe = { x: 4, y: 20, z: 6 };
   const player = {
-    health: 0, food: 0, position: { y: 5 }, velocity: { set(x, y, z) { this.x=x;this.y=y;this.z=z; } },
+    health: 0, food: 0, position: { x: 0, y: 5, z: 0, copy(value) { this.x=value.x; this.y=value.y; this.z=value.z; } }, velocity: { set(x, y, z) { this.x=x;this.y=y;this.z=z; } },
     lastSafe: safe,
     resetRenderInterpolation() { this.reset = true; },
   };
@@ -115,6 +115,6 @@ test('survival defeat restores player to safe state and increments deaths', () =
   assert.equal(system.deaths, 1);
   assert.equal(player.health, 75);
   assert.equal(player.food, 65);
-  assert.equal(player.position, safe);
+  assert.deepEqual({ x: player.position.x, y: player.position.y, z: player.position.z }, safe);
   assert.equal(player.reset, true);
 });
