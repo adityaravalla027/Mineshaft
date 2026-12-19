@@ -3,8 +3,7 @@ set -euo pipefail
 
 # The browser engine build is produced by GitHub Actions. Vercel only downloads
 # and publishes that already-tested static bundle; it does not compile C++.
-ENGINE_RELEASE_TAG="${MINESHAFT_ENGINE_RELEASE_TAG:-engine-spike-${VERCEL_GIT_COMMIT_SHA:-547887a8f35d}}"
-ASSET_URL="https://github.com/adityaravalla027/Mineshaft/releases/download/${ENGINE_RELEASE_TAG}/mineshaft-web-engine.tar.gz"
+ASSET_URL="https://github.com/adityaravalla027/Mineshaft/releases/latest/download/mineshaft-web-engine.tar.gz"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -22,7 +21,7 @@ for attempt in $(seq 1 180); do
 done
 
 if [ "$downloaded" != true ] || [ ! -s "$archive" ]; then
-  echo "The engine bundle release $ENGINE_RELEASE_TAG was not published."
+  echo "The latest verified engine bundle has not been published."
   exit 1
 fi
 
