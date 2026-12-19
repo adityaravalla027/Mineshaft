@@ -5,8 +5,7 @@ set -euo pipefail
 # Vercel does not run the C++/Emscripten build; the browser bundle is compiled
 # in GitHub Actions and downloaded here by its immutable release tag.
 api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
-run_json="$(curl --fail --location --silent --show-error "$api_url")"
-build_sha="$(jq -r '.workflow_runs | sort_by(.created_at) | last | .head_sha // empty' <<< "$run_json")"
+build_sha="$(curl --fail --location --silent --show-error "$api_url" | python3 -c 'import json,sys; runs=json.load(sys.stdin).get("workflow_runs", []); runs.sort(key=lambda r: r.get("created_at", "")); print(runs[-1].get("head_sha", "") if runs else "")')"
 if [ -z "$build_sha" ]; then
   echo "No Luanti WASM build run is available for the engine branch."
   exit 1
