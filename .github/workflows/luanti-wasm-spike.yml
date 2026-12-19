@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout Mineshaft evaluation branch
         uses: actions/checkout@v4
+        with:
+          ref: engine/luanti-wasm-spike
 
       - name: Checkout pinned Luanti WebAssembly port
         uses: actions/checkout@v4
