@@ -52,7 +52,7 @@ jobs:
             echo "Android SDK command-line tools are missing from $ANDROID_HOME/cmdline-tools"
             exit 1
           fi
-          yes | "$SDKMANAGER" --licenses >/dev/null
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install JavaScript dependencies
