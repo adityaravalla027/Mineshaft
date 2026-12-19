@@ -68,13 +68,28 @@ jobs:
           source = page.read_text()
           needle = "const mtl = new LuantiLauncher();"
           replacement = needle + """
-                    // Mineshaft evaluation: install and open the pinned Mineclonia game.
+                    // Mineshaft: load the pinned Mineclonia game and mobile-friendly controls.
                     mtl.setConf("default_game", "mineclonia");
+                    mtl.setConf("touch_controls", "true");
+                    mtl.setConf("touch_interaction_style", "buttons_crosshair");
+                    mtl.setConf("touch_punch_gesture", "short_tap");
                     if (!args.packs.includes("mineclonia")) args.packs.push("mineclonia");
           """
           if source.count(needle) != 1:
               raise SystemExit("Expected one LuantiLauncher construction point; refusing an unsafe patch.")
           page.write_text(source.replace(needle, replacement))
+
+          # Rebrand the browser shell without modifying the upstream engine.
+          html = page.read_text()
+          html = html.replace("<title>Luanti for the Web - Play Luanti Online</title>",
+                              "<title>Mineshaft — Living Worlds</title>")
+          html = html.replace('content="Play Luanti online, free in your web browser. Luanti (formerly Minetest) is the open-source voxel game engine. No install needed. Ported to WebAssembly with Emscripten by paradust."',
+                              'content="Mineshaft — Living Worlds. Explore, mine, craft, build and survive in a persistent voxel world powered by the Luanti engine."')
+          html = html.replace('<meta property="og:site_name" content="Luanti for the Web">',
+                              '<meta property="og:site_name" content="Mineshaft — Living Worlds">')
+          html = html.replace('<meta property="og:title" content="Luanti for the Web">',
+                              '<meta property="og:title" content="Mineshaft — Living Worlds">')
+          page.write_text(html)
 
           # libzip defaults to a shared library, but its Emscripten zlib port
           # is a static archive without PIC. Luanti consumes libzip.a, so build
