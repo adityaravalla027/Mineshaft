@@ -63,3 +63,5 @@
   .inventory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Mobile control layout: keep the action cluster clear of the hotbar. */
+@media(pointer:coarse){#move-pad{bottom:calc(82px + env(safe-area-inset-bottom))}.touch-actions{bottom:calc(82px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,76px);gap:7px}.touch-actions button{height:44px;min-height:44px}#hotbar{bottom:max(8px,env(safe-area-inset-bottom))}}
