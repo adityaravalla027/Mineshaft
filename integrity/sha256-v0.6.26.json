@@ -7,12 +7,12 @@
   "files": [
     {
       "path": ".github/workflows/android-apk.yml",
-      "sha256": "6a779ecb3957a6fd8bd249cae2978a83970b3f58f5600bbf19f91709b5227a98",
+      "sha256": "84661fa9fb6aacfa645b1280571686677029defd597a98900ab52037cfcc3cb1",
       "bytes": 2185
     },
     {
       "path": ".github/workflows/cloudflare-deploy.yml",
-      "sha256": "09b2ab98ccc3d3c57286b48ea31fe59951d986081256b0e27cc40369929f1577",
+      "sha256": "f004b3bb11a3caee63aa84eaa6532e6e2a905325a73d041e0b5573577db50c5a",
       "bytes": 872
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": "capacitor.config.json",
-      "sha256": "6e8909dedd3a0227d8fc5a4814e5edb644e0971890973344c8def3594af1a1ae",
+      "sha256": "bdaae7bbc58e4abe6b7d5f29cc49abf6cf485a917f9935785abee82e2dbeda24",
       "bytes": 142
     },
     {
@@ -32,32 +32,32 @@
     },
     {
       "path": "docs/GAMEPLAY-PARITY-AUDIT.md",
-      "sha256": "389a381a82466b35253255000400ea8bac6c4320fbc7fa3fd079ba6e9526f899",
+      "sha256": "e2d7ec88e992c88d7ba9e448f01164261b14ec9abeb799cae62ac5379ceeea43",
       "bytes": 6543
     },
     {
       "path": "index.html",
-      "sha256": "e7e4d4e2f2d9ca305a3141acd7510b4b6517a31c0b47c68f563a7c89d7ab856b",
+      "sha256": "41ce4d102e08084e0bb17186e202f8e2aa3bc47fb2e741260dc8e6c5f2194f0c",
       "bytes": 3069
     },
     {
       "path": "package.json",
-      "sha256": "322c0c444e8ceb4fdc5eb43be27e186e2462fb8c828f172825f50b5b72e1047a",
+      "sha256": "9b3cd597b220945ffb9693e14105d6025aec20796c4895bae246d524c67d96d3",
       "bytes": 798
     },
     {
       "path": "public/icons/mineshaft.svg",
-      "sha256": "609e20daf81458b92750acf10ab855cad3690027526a7706654609499d2bf1be",
+      "sha256": "4bf0b8bf6afa67d8b2a430fc05f5a513d17af5d2cad367ea9c9286f6866efd24",
       "bytes": 1403
     },
     {
       "path": "public/manifest.webmanifest",
-      "sha256": "cc18f5f771294d59639dafba681e9d41891e7950d7e06cd55e0042cd272a7a20",
+      "sha256": "85bbcc1551451b7a61d9cbaddb330a6a13646e0f0b8f34d5342eb94dc2423197",
       "bytes": 522
     },
     {
       "path": "public/sw.js",
-      "sha256": "e826d74b973f834738306d6f17ed54994919163faf5b192b780bd15b768528f6",
+      "sha256": "85e9f6bed122e3e0bc6c76c4bb82e644b34d59a30d59a75fcacee6a2b26ba292",
       "bytes": 2786
     },
     {
@@ -77,12 +77,12 @@
     },
     {
       "path": "README.md",
-      "sha256": "31e018feb9dd3503603101df38d7ef294f49dd63fe564bb2c948195227cca887",
+      "sha256": "599dba9bb35ac1b69e54843a275836a09d9777588a235f5c904dca57ab77c64d",
       "bytes": 37583
     },
     {
       "path": "scripts/verify-integrity.mjs",
-      "sha256": "9afe43d8d32cc4982122cb7e6e61e4e1938eaf617d07a9c2373d4b785520d452",
+      "sha256": "6acf1cf194ee1ed61adff67672243f137a8962ff92cd7477be3e18b7d7f7b9fd",
       "bytes": 1383
     },
     {
@@ -142,12 +142,12 @@
     },
     {
       "path": "tests/android-packaging.test.js",
-      "sha256": "4609678af4d85e34197e3380a6cb8800d81655d1e10d2cf56ba4e4b9f4cfcbcd",
+      "sha256": "54b0b4edcf300321b0c668a4a3f1a31f289d7c3c3206e4fd001fcb9b3f9f5baa",
       "bytes": 3146
     },
     {
       "path": "tests/gameplay-systems.test.js",
-      "sha256": "62d8f464545f547e2dc4b697d596e354a385f840232f22a61f32d21c36cf499c",
+      "sha256": "9bbead4b4eef39e277b5f5a09f222ab8f7af034955428260b275d93afc5cb180",
       "bytes": 4972
     },
     {
@@ -157,7 +157,7 @@
     },
     {
       "path": "wrangler.jsonc",
-      "sha256": "54f4318ed551a75fdea3a87bf7574341b94e146a4017e5d877b87fcb86e42e7e",
+      "sha256": "ea95a78ca35b90a4dbd35eeae34683c44e66c851b6cd1d8869cb3ef43769371f",
       "bytes": 219
     }
   ]
