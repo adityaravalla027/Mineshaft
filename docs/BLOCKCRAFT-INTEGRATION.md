@@ -17,7 +17,7 @@ Existing systems and their owners:
 | Hunger, health, fall damage, respawn | `src/systems/survival.js` | Implemented |
 | Villagers, livestock, night creatures | `src/entities/life.js` | Basic simulation implemented |
 | Day/night and local persistence | `src/main.js`, `src/persistence/*` | Implemented |
-| SVG pixel-art reference atlas | `public/textures/mineshaft-atlas.svg` | Staged asset; runtime adapter remains procedural |
+| SVG pixel-art block atlas | `public/textures/mineshaft-atlas.svg`, `src/world/texture-atlas.js` | Loaded by the existing renderer adapter; block IDs and UV contract preserved |
 
 ## What the prototype contributes
 
@@ -30,7 +30,7 @@ The reference suggests useful design directions: richer enemy roles, combat feed
 3. **Adventure progression:** add quest definitions, dialogue conditions, world landmarks, dungeon entrances, keys, boss encounters and reward flags. Serialize only versioned player/world progression data.
 4. **World content:** author structures and biome-specific points of interest through chunk/structure APIs. Never mutate chunk mesh buffers directly from UI code.
 5. **Multiplayer:** deploy a dedicated persistent WebSocket service; use `wss:` on HTTPS. Authenticate sessions, validate origin and message schema, rate-limit inputs, and make the server authoritative for block edits, inventory, combat, player movement and save ownership. Send snapshots/deltas with sequence numbers and bounded payloads. Do not use Vercel serverless functions as a long-lived socket game server.
-6. **Texture integration:** replace the active procedural texture source only in a separately reviewed renderer-adapter change. Preserve block IDs, face ordering, UV contract, atlas dimensions, mip/filter policy and texture color-space handling. The current SVG is cached but not yet consumed by the renderer.
+6. **Texture integration:** the 0.6.24 presentation adapter now loads the SVG atlas while preserving block IDs, face ordering and the `tileUV(blockId, face)` contract. Future art updates must preserve atlas dimensions, UV padding, mip/filter policy and texture color-space handling.
 
 ## Verification gates
 
