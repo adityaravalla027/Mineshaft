@@ -1,0 +1,47 @@
+name: Deploy Mineshaft temporary public preview
+
+on:
+  push:
+    branches:
+      - engine/luanti-wasm-spike
+    paths:
+      - .github/workflows/deploy-netlify-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mineshaft-netlify-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out verified engine branch
+        uses: actions/checkout@v4
+        with:
+          ref: engine/luanti-wasm-spike
+
+      - name: Build the verified browser bundle
+        run: |
+          bash -n deployment/build-vercel-engine.sh
+          bash deployment/build-vercel-engine.sh
+          cat > www/_headers <<'EOF'
+          /*
+            Cross-Origin-Opener-Policy: same-origin
+            Cross-Origin-Embedder-Policy: require-corp
+          EOF
+          test -s www/index.html
+          engine_dir="$(find www -type f -name luanti.js -printf '%h\n' | head -1)"
+          test -n "$engine_dir"
+          test -s "$engine_dir/luanti.wasm"
+          test -s "$engine_dir/packs/mineclonia.pack"
+          echo "Verified runtime directory: $engine_dir"
+
+      - name: Deploy anonymous Netlify preview
+        id: deploy
+        run: |
+          npx --yes netlify-cli deploy --dir=www --allow-anonymous --message="Mineshaft verified Luanti WASM preview"
