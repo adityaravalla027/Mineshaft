@@ -3,7 +3,7 @@ set -euo pipefail
 
 # The browser engine build is produced by GitHub Actions. Vercel only downloads
 # and publishes that already-tested static bundle; it does not compile C++.
-ENGINE_RELEASE_TAG="${MINESHAFT_ENGINE_RELEASE_TAG:-engine-spike-547887a8f35d}"
+ENGINE_RELEASE_TAG="${MINESHAFT_ENGINE_RELEASE_TAG:-engine-spike-${VERCEL_GIT_COMMIT_SHA:-547887a8f35d}}"
 ASSET_URL="https://github.com/adityaravalla027/Mineshaft/releases/download/${ENGINE_RELEASE_TAG}/mineshaft-web-engine.tar.gz"
 
 tmp_dir="$(mktemp -d)"
