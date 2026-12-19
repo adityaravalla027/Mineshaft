@@ -1,5 +1,5 @@
 /* Mineshaft offline app shell. Gameplay state remains in browser-local storage. */
-const APP_VERSION = '0.6.23';
+const APP_VERSION = '0.6.24';
 const CACHE_NAME = `mineshaft-app-shell-${APP_VERSION}`;
 const scopePath = new URL(self.registration.scope).pathname;
 const BASE_PATH = scopePath.endsWith('/') ? scopePath : `${scopePath}/`;
@@ -7,6 +7,7 @@ const APP_SHELL = [
   BASE_PATH,
   `${BASE_PATH}manifest.webmanifest`,
   `${BASE_PATH}icons/mineshaft.svg`,
+  `${BASE_PATH}art/mineshaft-frontier.svg`,
 ];
 
 self.addEventListener('install', event => {
@@ -65,7 +66,8 @@ self.addEventListener('fetch', event => {
 
   const isAppAsset = url.pathname.startsWith(`${BASE_PATH}assets/`) ||
     url.pathname === `${BASE_PATH}manifest.webmanifest` ||
-    url.pathname.startsWith(`${BASE_PATH}icons/`);
+    url.pathname.startsWith(`${BASE_PATH}icons/`) ||
+    url.pathname.startsWith(`${BASE_PATH}art/`);
   if (!isAppAsset) return;
 
   event.respondWith((async () => {

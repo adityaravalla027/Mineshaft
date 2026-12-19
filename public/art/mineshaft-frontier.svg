@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Mineshaft — Monsoon frontier</title>
+<desc id="desc">An original block-built valley with distant highlands, dense forest, a winding river and a small frontier settlement beneath a warm monsoon sky.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8db4ac"/><stop offset=".48" stop-color="#d0bd91"/><stop offset="1" stop-color="#e59a62"/></linearGradient>
+  <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#f4d9a1" stop-opacity=".64"/><stop offset="1" stop-color="#f4d9a1" stop-opacity="0"/></linearGradient>
+  <linearGradient id="river" x2=".08" y2="1"><stop stop-color="#8fc6bd"/><stop offset=".55" stop-color="#4f9290"/><stop offset="1" stop-color="#264f51"/></linearGradient>
+  <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#688758"/><stop offset="1" stop-color="#263f32"/></linearGradient>
+  <linearGradient id="panelShade" x2="1" y2="0"><stop stop-color="#091713" stop-opacity=".84"/><stop offset=".58" stop-color="#0b1714" stop-opacity=".58"/><stop offset="1" stop-color="#0b1714" stop-opacity=".06"/></linearGradient>
+  <pattern id="grain" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M2 8h1M25 22h1M9 37h1M39 5h1" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern>
+  <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1245" cy="190" r="125" fill="#ffe2a8" opacity=".72" filter="url(#soft)"/>
+<circle cx="1245" cy="190" r="68" fill="#ffe5b4" opacity=".56"/>
+<path d="M0 190Q150 90 330 170T680 138T1050 173T1600 112V0H0Z" fill="#e2e3d2" opacity=".17"/>
+<path d="M0 260Q150 205 285 253T540 234T830 258T1090 224T1350 252T1600 218V350H0Z" fill="#f1e7cf" opacity=".22"/>
+<path d="M0 555 0 465 105 362 176 412 285 287 356 365 465 254 542 348 647 290 738 380 838 277 925 364 1034 242 1125 341 1230 275 1338 386 1440 309 1535 382 1600 347V670H0Z" fill="#6e8980" opacity=".72"/>
+<path d="m0 500 105-35 72 52 108-230 71 78 109-145 77 94 105-23 89 95 104-102 90 111 104-112 93 92 102-52 104 105 108-62 159 100v270H0Z" fill="#526d64"/>
+<path d="m178 517 107-230 71 78-54 4-63 89-32-18-35 77Zm287-145 109-145 77 94-83-44-46 46-31-4-26 53Zm373 9 104-102 90 111-90-62-44 18-24-17-36 52Zm196-52 104-112 93 92-73-38-42 26-28-7-29 39Z" fill="#8fa49a" opacity=".58"/>
+<path d="M0 535Q170 474 330 526T655 507T978 518T1290 482T1600 514V740H0Z" fill="#78946c"/>
+<rect y="500" width="1600" height="270" fill="url(#haze)"/>
+<path d="M0 625Q150 555 305 600T600 584T890 610T1190 570T1600 600V900H0Z" fill="#4e704e"/>
+<path d="M0 700Q160 640 310 680T615 661T900 688T1215 648T1600 679V900H0Z" fill="#36583f"/>
+<path d="M0 742Q180 690 355 722T690 704T1030 728T1360 689T1600 722V900H0Z" fill="url(#ground)"/>
+<!-- River valley -->
+<path d="M930 505Q875 566 935 620Q1010 690 900 744Q820 786 890 900H1335Q1250 820 1300 763Q1362 686 1250 634Q1140 580 1178 500Z" fill="#1e4748" opacity=".55"/>
+<path d="M944 500Q902 568 968 621Q1032 674 925 747Q855 798 936 900H1295Q1215 814 1270 759Q1321 696 1225 642Q1120 584 1165 500Z" fill="url(#river)"/>
+<path d="M1010 555Q972 603 1028 650T1005 735T1010 862M1186 615Q1232 660 1178 718T1190 835" fill="none" stroke="#c1ded0" stroke-opacity=".38" stroke-width="8"/>
+<!-- distant forest -->
+<g fill="#355c43">
+<path d="M0 620v-74h-19v-35h22v-56h38v56h22v35H43v74Z"/><path d="M78 628v-94H59v-34h25v-60h38v60h24v34h-20v94Z"/><path d="M150 625v-82h-17v-33h23v-52h37v52h23v33h-19v82Z"/>
+<path d="M1350 625v-91h-21v-34h26v-61h39v61h24v34h-20v91Z"/><path d="M1430 637v-86h-18v-35h23v-56h37v56h22v35h-19v86Z"/><path d="M1510 630v-93h-20v-35h25v-58h39v58h22v35h-20v93Z"/>
+</g>
+<g fill="#56784f">
+<path d="M30 648v-67H15v-26h20v-48h33v48h19v26H71v67Z"/><path d="M124 654v-70h-17v-29h22v-48h34v48h21v29h-17v70Z"/><path d="M1390 651v-76h-17v-27h21v-50h35v50h20v27h-17v76Z"/><path d="M1493 655v-72h-17v-29h22v-47h34v47h20v29h-17v72Z"/>
+</g>
+<!-- settlement -->
+<g transform="translate(565 535)">
+  <path d="M-24 145 30 75 91 143 85 224H-21Z" fill="#243c31"/>
+  <path d="M-29 144 27 70 96 140 83 150 27 101-18 158Z" fill="#76523c"/>
+  <path d="M-7 152h63v70H-7Z" fill="#b58a5d"/>
+  <path d="M18 171h21v51H18Z" fill="#463d31"/>
+  <path d="M-2 165h15v18H-2Z" fill="#b8d1bb"/>
+  <path d="M54 166h-15v18h15Z" fill="#b8d1bb"/>
+  <path d="M-48 228h151v9H-48Z" fill="#293d2e"/>
+</g>
+<g transform="translate(720 580) scale(.78)">
+  <path d="M-24 145 30 75 91 143 85 224H-21Z" fill="#243c31"/>
+  <path d="M-29 144 27 70 96 140 83 150 27 101-18 158Z" fill="#79523a"/>
+  <path d="M-7 152h63v70H-7Z" fill="#c49a68"/>
+  <path d="M18 171h21v51H18Z" fill="#493b2d"/>
+  <path d="M-2 165h15v18H-2Z" fill="#b8d1bb"/>
+  <path d="M54 166h-15v18h15Z" fill="#b8d1bb"/>
+</g>
+<g transform="translate(440 633) scale(.55)">
+  <path d="M-24 145 30 75 91 143 85 224H-21Z" fill="#243c31"/>
+  <path d="M-29 144 27 70 96 140 83 150 27 101-18 158Z" fill="#76523c"/>
+  <path d="M-7 152h63v70H-7Z" fill="#b58a5d"/>
+  <path d="M18 171h21v51H18Z" fill="#463d31"/>
+</g>
+<!-- foreground trees -->
+<g>
+<path d="M160 870V685h-19v-39h24v-74h55v74h26v39h-21v185Z" fill="#392f25"/>
+<path d="M119 691h128v-51h-24v-48h-20v-45h-42v45h-20v48h-22Z" fill="#294d37"/>
+<path d="M140 642h89v-38h-18v-40h-49v40h-22Z" fill="#3d6844"/>
+<path d="M170 600h42v-30h-42Z" fill="#66844c"/>
+<path d="M1370 900V692h-19v-40h23v-81h58v81h24v40h-20v208Z" fill="#342d24"/>
+<path d="M1325 702h140v-56h-24v-49h-22v-48h-46v48h-22v49h-26Z" fill="#294d37"/>
+<path d="M1350 650h94v-41h-18v-42h-53v42h-23Z" fill="#456e46"/>
+<path d="M1378 607h48v-31h-48Z" fill="#759151"/>
+</g>
+<!-- grasses and foreground ledges -->
+<path d="M0 820 110 790 205 812 275 779 395 816 525 776 628 809 740 790 835 825 860 900H0Z" fill="#243f31"/>
+<path d="m1280 825 91-32 110 22 68-40 51 18v107h-340Z" fill="#203b30"/>
+<g stroke="#a9be77" stroke-width="4" stroke-linecap="square" opacity=".55"><path d="m80 800 8-23m8 28 11-18m228 20 8-24m13 27 9-18m104 12 9-24m11 31 12-20m119 9 7-19m563 24 9-23m12 24 8-17m164 20 9-24m13 24 10-15"/></g>
+<rect width="1600" height="900" fill="url(#grain)" opacity=".32"/>
+<rect width="1600" height="900" fill="url(#panelShade)"/>
+<path d="M0 0h1600v900H0Z" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+</svg>

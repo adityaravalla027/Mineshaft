@@ -1,6 +1,14 @@
-# MAATI — Living Worlds
+# Mineshaft — Living Worlds
 
-Version 0.6.23 — all 0.6.22 gameplay plus an installable offline app shell, same-origin asset caching, safe-area-aware touch layouts and reduced-motion support (`maati.world-port/5`). An original browser-based voxel sandbox inspired by block-building survival games, with an Indian monsoon-frontier setting.
+Version 0.6.24 — a new original monsoon-frontier title scene, a cohesive field-interface HUD, responsive mobile layouts and offline caching for the new artwork. Gameplay modules and the `maati.world-port/5` contract are unchanged. Mineshaft is an original browser-based voxel sandbox inspired by block-building survival games, with an Indian monsoon-frontier setting.
+
+## 0.6.24 — frontier visual identity and HUD refinement
+
+- Added original, self-contained SVG landscape artwork for the title screen; no third-party image or font request is required.
+- Rebuilt the title screen, hotbar, survival meters, inventory, pause panel and touch-control styling as one cohesive field-interface system.
+- Preserved existing gameplay DOM IDs, HUD module contracts and gameplay JavaScript. The update is presentation-layer only.
+- Added the new landscape to the offline app-shell cache and versioned the service worker so installed clients refresh the visual assets.
+- Added source-integrity coverage for the title artwork, interface hooks and offline-cache registration.
 
 ## 0.6.23 — installable offline shell and responsive polish
 

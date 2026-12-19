@@ -299,3 +299,22 @@ test('manual, autosave and lifecycle persistence share one serialized latest-sna
   assert.match(main, /visibilitychange/);
   assert.doesNotMatch(main, /await saveWorld\(saveData\(\)\)/);
 });
+
+test('0.6.24 frontier artwork and interface are wired into the responsive offline shell', () => {
+  const html = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(srcRoot, 'style.css'), 'utf8');
+  const serviceWorker = fs.readFileSync(path.join(projectRoot, 'public/sw.js'), 'utf8');
+  const artwork = path.join(projectRoot, 'public/art/mineshaft-frontier.svg');
+  assert.ok(fs.existsSync(artwork), 'the original frontier artwork must exist in public assets');
+  const svg = fs.readFileSync(artwork, 'utf8');
+  assert.match(svg, /<svg[\\s\\S]*viewBox="0 0 1600 900"/);
+  assert.match(svg, /role="img"/);
+  assert.match(css, /#start-screen[\\s\\S]*?mineshaft-frontier\\.svg/);
+  for (const selector of ['.survival-hud', '#hotbar', '#inventory-panel', '#pause-panel', '#touch-controls']) {
+    assert.ok(css.includes(selector), `missing styled interface region: ${selector}`);
+  }
+  assert.match(serviceWorker, /APP_VERSION = '0\\.6\\.24'/);
+  assert.match(serviceWorker, /art\\/mineshaft-frontier\\.svg/);
+  assert.match(serviceWorker, /url\\.pathname\\.startsWith\\(\\`\\$\\{BASE_PATH\\}art\\/\\`\\)/);
+  assert.match(html, /Mineshaft — Living Worlds/);
+});
