@@ -11,7 +11,7 @@
     "verify:integrity": "node scripts/verify-integrity.mjs",
     "android:init": "cap add android",
     "android:sync": "cap sync android",
-    "android:debug": "npm run build && npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:debug": "npm run build && (test -d android || npm run android:init) && npm run android:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
