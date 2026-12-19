@@ -86,7 +86,7 @@ test('the local Android debug command creates the native project before syncing'
 test('Android CI verifies the APK signature and exact app identity before upload', async () => {
   const workflow = await read('../.github/workflows/android-apk.yml');
   assert.match(workflow, /verify --verbose --print-certs/);
-  assert.match(workflow, /aapt.*dump badging/);
+  assert.match(workflow, /AAPT=.*\/aapt[\s\S]*dump badging/);
   assert.match(workflow, /com\.adityaravalla027\.mineshaft/);
   assert.match(workflow, /application-label:'Mineshaft'/);
 });
