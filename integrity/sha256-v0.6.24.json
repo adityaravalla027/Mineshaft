@@ -32,7 +32,7 @@
     },
     {
       "path": "src/world/texture-atlas.js",
-      "sha256": "6494e5fdb80790aa82fed883bf67d9798c5c072415bcda00c9bcc6c231afa39a",
+      "sha256": "607fe29284756d549f2355290237fde1218a99638f5109d8da465b0193f4dadb",
       "bytes": 1028
     },
     {
@@ -82,32 +82,32 @@
     },
     {
       "path": "public/textures/mineshaft-atlas.svg",
-      "sha256": "ebd7d92a42b228f16abcd840c2571c47d2de9894b8df653431bfb53225fd981f",
+      "sha256": "c750ab3e00e222cea6644d6c76e3c6bbf9baad8ecd0aabd670f7f592bc0476b3",
       "bytes": 25249
     },
     {
       "path": "tests/texture-atlas-asset.test.js",
-      "sha256": "b70457857f35706d9c729eec0ac13268e05208c3bd6d2d67defb63217d0a38f1",
+      "sha256": "a1c364020894bcdedb3c0c4a4d95da385d1db3547c3f66fbaf13c06ffe557911",
       "bytes": 1932
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "55eaad062ed1b8726a20f2bd65b6a1843b2e4eb780c1a7e5b5f13cc743463cb3",
+      "sha256": "4556615e1d28c25ade67952f58f3eaa71617da8504f6e635f46137b70db1f156",
       "bytes": 523
     },
     {
       "path": "scripts/verify-integrity.mjs",
-      "sha256": "f1c82cb3d0eb9274349d598753406cabd7e66eb093944fe805ddaa52ac20dc4e",
+      "sha256": "52cfeb26a49666df3da2c6e1a6c49bd0794d7653fc20e0b3c434657dad1a2da2",
       "bytes": 1383
     },
     {
       "path": "docs/BLOCKCRAFT-INTEGRATION.md",
-      "sha256": "6200ab006d1e56205c0a33a0a8a647553c21745986377ae185738d1202e5e6ac",
+      "sha256": "c96f4879e828b74c19c13a94e666ee975e23b353a87a1753b26d76a2a482a019",
       "bytes": 5244
     },
     {
       "path": "README.md",
-      "sha256": "861cdec0040dce912f1dc7d391aad3538c9be3db43a04bccff3c39a7d9c5ba8e",
+      "sha256": "503a3a88e25fbecd23eeaa58031a25556459d77c46080aaba417bc249c00b42f",
       "bytes": 33461
     }
   ]
