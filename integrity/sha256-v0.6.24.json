@@ -32,7 +32,7 @@
     },
     {
       "path": "src/world/texture-atlas.js",
-      "sha256": "607fe29284756d549f2355290237fde1218a99638f5109d8da465b0193f4dadb",
+      "sha256": "6494e5fdb80790aa82fed883bf67d9798c5c072415bcda00c9bcc6c231afa39a",
       "bytes": 1028
     },
     {
@@ -87,8 +87,8 @@
     },
     {
       "path": "tests/texture-atlas-asset.test.js",
-      "sha256": "fe31f1ea1c2fbd8aa1c88f2ff7c6dcd0fc31e2a14a92fb0e181fed7689c01436",
-      "bytes": 1937
+      "sha256": "b70457857f35706d9c729eec0ac13268e05208c3bd6d2d67defb63217d0a38f1",
+      "bytes": 1932
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -102,13 +102,13 @@
     },
     {
       "path": "docs/BLOCKCRAFT-INTEGRATION.md",
-      "sha256": "2ca1caaae25f59ad8dc86bbf85b2f6e3321945a372a6d0c16b5ddb234ef88c91",
-      "bytes": 5217
+      "sha256": "6200ab006d1e56205c0a33a0a8a647553c21745986377ae185738d1202e5e6ac",
+      "bytes": 5244
     },
     {
       "path": "README.md",
-      "sha256": "cd478401cdaa3ddfbfc7e67ec35d665210d81f2e691cd732d76e50e6eb846d83",
-      "bytes": 33678
+      "sha256": "861cdec0040dce912f1dc7d391aad3538c9be3db43a04bccff3c39a7d9c5ba8e",
+      "bytes": 33461
     }
   ]
 }
