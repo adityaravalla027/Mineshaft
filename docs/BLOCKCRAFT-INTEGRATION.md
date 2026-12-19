@@ -17,7 +17,7 @@ Existing systems and their owners:
 | Hunger, health, fall damage, respawn | `src/systems/survival.js` | Implemented |
 | Villagers, livestock, night creatures | `src/entities/life.js` | Basic simulation implemented |
 | Day/night and local persistence | `src/main.js`, `src/persistence/*` | Implemented |
-| SVG pixel-art block atlas | `public/textures/mineshaft-atlas.svg`, `src/world/texture-atlas.js` | Loaded by the existing renderer adapter; block IDs and UV contract preserved |
+| Complete pixel-art texture pack | `public/textures/mineshaft-atlas.svg`, `public/textures/items.svg`, `public/textures/texture-pack.json`, `src/world/texture-atlas.js`, `src/ui/hud.js` | 78 block faces for 26 IDs and 41 HUD item icons; block ID, tile UV and inventory key contracts preserved |
 
 ## What the prototype contributes
 
