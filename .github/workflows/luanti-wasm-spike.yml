@@ -89,6 +89,16 @@ jobs:
                               '<meta property="og:site_name" content="Mineshaft — Living Worlds">')
           html = html.replace('<meta property="og:title" content="Luanti for the Web">',
                               '<meta property="og:title" content="Mineshaft — Living Worlds">')
+          html = html.replace('<h1>Luanti for the Web</h1>', '<h1>Mineshaft — Living Worlds</h1>')
+          html = html.replace('Play Luanti online, free in your web browser. Luanti (formerly Minetest) is the open-source voxel game engine. No install needed. Ported to WebAssembly with Emscripten by paradust. MIT-licensed source on GitHub.',
+                              'Mineshaft — Living Worlds is an independent voxel sandbox powered by the Luanti engine and Mineclonia game. Explore, mine, craft, build and survive in a persistent world.')
+          html = html.replace('Play Luanti online, directly in your web browser. No install needed. Luanti (formerly Minetest), ported to WebAssembly by paradust.',
+                              'Play Mineshaft — Living Worlds in your browser. Explore, mine, craft, build and survive in a voxel sandbox powered by Luanti and Mineclonia.')
+          html = html.replace('https://luanti.dustlabs.io/', 'https://mineshaft-wine.vercel.app/')
+          html = html.replace('"name": "Luanti for the Web"', '"name": "Mineshaft — Living Worlds"')
+          html = html.replace('Luanti for the Web', 'Mineshaft — Living Worlds')
+          html = html.replace('Luanti online. Luanti (formerly Minetest), the free open-source voxel game engine, ported to the web with Emscripten and WebAssembly. Runs in the browser with no install, supports singleplayer, joining multiplayer servers, and hosting a world for friends.',
+                              'Mineshaft is an independent voxel sandbox game powered by the Luanti engine and Mineclonia. Play singleplayer and explore, mine, craft, build and survive.')
           page.write_text(html)
 
           # libzip defaults to a shared library, but its Emscripten zlib port
