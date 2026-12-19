@@ -127,3 +127,5 @@
 .item-icon[data-icon="WHEAT_SEEDS"]{background-position:-192px -128px}
 .item-icon[data-icon="RAW_MEAT"]{background-position:-224px -128px}
 .item-icon[data-icon="COOKED_MEAT"]{background-position:-0px -160px}
+
+.item-icon.empty{background-image:none!important}
