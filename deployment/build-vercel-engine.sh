@@ -5,7 +5,7 @@ set -euo pipefail
 # Resolve the latest engine workflow SHA, then wait for that exact release.
 api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
 run_json="$(curl --fail --location --silent --show-error "$api_url")"
-build_sha="$(jq -r '.workflow_runs | sort_by(.created_at) | last | .head_sha // empty' <<< "$run_json")"
+build_sha="$(node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).workflow_runs.sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)?.head_sha || ""' <<< "$run_json")"
 if [ -z "$build_sha" ]; then
   echo "No Luanti WASM build run is available for the engine branch."
   exit 1
