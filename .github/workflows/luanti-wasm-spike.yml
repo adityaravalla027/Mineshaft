@@ -60,7 +60,7 @@ jobs:
 
       - name: Configure Mineshaft game pack
         env:
-          MINECLONIA_DIR: \${{ github.workspace }}/mineclonia
+          MINECLONIA_DIR: ${{ github.workspace }}/mineclonia
         run: |
           install -m 0755 scripts/deploy-mineshaft-pack.sh luanti-wasm/deploy.sh
           python3 - <<'PY'
@@ -81,7 +81,7 @@ jobs:
 
       - name: Build Luanti browser runtime and Mineclonia pack
         env:
-          MINECLONIA_DIR: \${{ github.workspace }}/mineclonia
+          MINECLONIA_DIR: ${{ github.workspace }}/mineclonia
         working-directory: luanti-wasm
         run: |
           ./build_all.sh
