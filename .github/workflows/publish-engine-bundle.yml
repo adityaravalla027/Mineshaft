@@ -137,7 +137,7 @@ jobs:
           cd "$build_dir"
           bash -x "$script"
 
-          release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
+          release_dir="$(find www -type f -name luanti.js -printf '%h\n' | head -1)"
           test -s www/index.html
           test -s "$release_dir/luanti.js"
           test -s "$release_dir/luanti.wasm"
