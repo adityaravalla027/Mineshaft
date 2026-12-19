@@ -346,3 +346,10 @@ This remains an alpha progression tier. Armor, repair/anvil systems, enchantment
 - Equip a hoe and use the place action while targeting grass or dirt to till it.
 - Keep water within four horizontal blocks of farmland. Wheat grows through five visible block stages while the player is near the farm.
 - Harvest early crops for seeds; mature wheat yields wheat and additional seeds. Crop stage is saved as a voxel edit.
+
+## 0.6.26 — Cloudflare production deployment
+
+- Added a Wrangler configuration for the Vite production bundle using Cloudflare Workers Static Assets and SPA fallback routing.
+- Added a production GitHub Actions workflow that runs `npm ci`, the full test and SHA-256 verification suite, and `npm run build` before deploying.
+- Deployment is triggered on pushes to `main` or manually through GitHub Actions. Configure repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before enabling deployment.
+- The deployment workflow deliberately fails closed when Cloudflare credentials are absent; it does not publish an unverified build.
