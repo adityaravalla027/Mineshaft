@@ -122,3 +122,44 @@ jobs:
           fi
 
           echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"
+
+      - name: Build and verify final Vercel static site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          script="$RUNNER_TEMP/build-vercel-engine.sh"
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/deployment/build-vercel-engine.sh" \
+            --output "$script"
+
+          build_dir="$(mktemp -d)"
+          cd "$build_dir"
+          bash "$script"
+
+          release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
+          test -s www/index.html
+          test -s "$release_dir/luanti.js"
+          test -s "$release_dir/luanti.wasm"
+          test -s "$release_dir/packs/mineclonia.pack"
+          test -s www/licenses/LUANTI-LICENSE.txt
+          test -s www/licenses/LUANTI-WASM-LICENSE.txt
+          test -s www/licenses/MINECLONIA-GPL-3.0.txt
+          test -s www/licenses/MINECLONIA-LEGAL.md
+          test -s www/THIRD_PARTY_NOTICES.md
+          grep -q 'name="viewport"' www/index.html
+
+          node -e 'const fs=require("fs");const h=fs.readFileSync("www/index.html","utf8");if(!/name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/.test(h))process.exit(1);console.log("Mobile viewport verified.")'
+
+          short_sha="${{ steps.build.outputs.build_sha }}"
+          tag="engine-spike-${short_sha:0:12}"
+          archive="$RUNNER_TEMP/mineshaft-vercel-static-site.zip"
+          cd "$build_dir"
+          zip -qr "$archive" www
+          sha256sum "$archive"
+          du -h "$archive"
+          gh release upload "$tag" "$archive#mineshaft-vercel-static-site.zip" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --latest
+
+          echo "Verified and attached mineshaft-vercel-static-site.zip to $tag"
