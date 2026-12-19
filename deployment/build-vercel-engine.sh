@@ -1,19 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The browser engine build is produced by GitHub Actions. Vercel only downloads
-# and publishes that already-tested static bundle; it does not compile C++.
-ASSET_URL="https://github.com/adityaravalla027/Mineshaft/releases/latest/download/mineshaft-web-engine.tar.gz"
+# Vercel publishes only a verified artifact produced by GitHub Actions.
+# Resolve the latest engine workflow SHA, then wait for that exact release.
+api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
+run_json="$(curl --fail --location --silent --show-error "$api_url")"
+build_sha="$(jq -r '.workflow_runs | sort_by(.created_at) | last | .head_sha // empty' <<< "$run_json")"
+if [ -z "$build_sha" ]; then
+  echo "No Luanti WASM build run is available for the engine branch."
+  exit 1
+fi
+
+short_sha="${build_sha:0:12}"
+release_tag="engine-spike-$short_sha"
+asset_url="https://github.com/adityaravalla027/Mineshaft/releases/download/$release_tag/mineshaft-web-engine.tar.gz"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 archive="$tmp_dir/mineshaft-web-engine.tar.gz"
 
-# The Vercel preview can start before the GitHub Actions publisher finishes.
-# Retry the immutable release URL for up to 30 minutes.
+# The publisher waits for the exact workflow run and uploads this immutable tag.
 downloaded=false
 for attempt in $(seq 1 180); do
-  if curl --fail --location --silent --show-error "$ASSET_URL" --output "$archive"; then
+  if curl --fail --location --silent --show-error "$asset_url" --output "$archive"; then
     downloaded=true
     break
   fi
@@ -21,7 +30,7 @@ for attempt in $(seq 1 180); do
 done
 
 if [ "$downloaded" != true ] || [ ! -s "$archive" ]; then
-  echo "The latest verified engine bundle has not been published."
+  echo "Verified engine artifact $release_tag was not published."
   exit 1
 fi
 
@@ -35,5 +44,5 @@ test -s "$release_dir/luanti.js"
 test -s "$release_dir/luanti.wasm"
 test -s "$release_dir/packs/mineclonia.pack"
 
-echo "Mineshaft browser bundle extracted successfully."
+echo "Mineshaft browser bundle $release_tag extracted successfully."
 du -sh www
