@@ -22,6 +22,27 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
+      - name: Validate Vercel deployment script
+        run: |
+          set -euo pipefail
+          script="$RUNNER_TEMP/build-vercel-engine.sh"
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/deployment/build-vercel-engine.sh" \
+            --output "$script"
+          bash -n "$script"
+          if grep -Eq '\\b(jq|python3)\\b' "$script"; then
+            echo "The Vercel build script must not depend on jq or Python."
+            exit 1
+          fi
+          node_patch="$RUNNER_TEMP/mineshaft-viewport-patch.js"
+          awk "/^node <<'NODE'\\$/{capture=1;next} /^NODE$/{capture=0;exit} capture{print}" "$script" > "$node_patch"
+          test -s "$node_patch"
+          node --check "$node_patch"
+          grep -q 'name="viewport"' "$script"
+          grep -q 'LUANTI-LICENSE.txt' "$script"
+          grep -q 'MINECLONIA-GPL-3.0.txt' "$script"
+          echo "Vercel build script and embedded Node patch passed syntax and content checks."
+
       - name: Wait for the latest Luanti WASM build
         id: build
         env:
