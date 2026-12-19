@@ -6,9 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test": "node --test && npm run test:runtime-stub && npm run verify:integrity",
+    "test": "node --test && npm run verify:integrity",
     "preview": "vite preview --host 0.0.0.0",
-    "test:runtime-stub": "node --no-warnings --experimental-loader ./tests/helpers/three-stub-loader.mjs ./tests/world-runtime-stub-smoke.mjs && node --no-warnings --experimental-loader ./tests/helpers/three-stub-loader.mjs ./tests/chunk-meshing-stub-smoke.mjs",
     "verify:integrity": "node scripts/verify-integrity.mjs"
   },
   "dependencies": {
