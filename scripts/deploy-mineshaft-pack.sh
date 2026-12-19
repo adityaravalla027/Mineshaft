@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-release_id="\${1:?build_www.sh must pass the release UUID}"
-: "\${MINECLONIA_DIR:?MINECLONIA_DIR must point to a checked-out Mineclonia source tree}"
+release_id="${1:?build_www.sh must pass the release UUID}"
+: "${MINECLONIA_DIR:?MINECLONIA_DIR must point to a checked-out Mineclonia source tree}"
 
 target="$PWD/www/$release_id/packs/mineclonia.pack"
 stage="$(mktemp -d)"
