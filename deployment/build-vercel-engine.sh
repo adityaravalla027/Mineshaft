@@ -5,7 +5,7 @@ set -euo pipefail
 # Vercel does not run the C++/Emscripten build; the browser bundle is compiled
 # in GitHub Actions and downloaded here by its immutable release tag.
 api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
-build_sha="$(curl --fail --location --silent --show-error "$api_url" | python3 -c 'import json,sys; runs=json.load(sys.stdin).get("workflow_runs", []); runs.sort(key=lambda r: r.get("created_at", "")); print(runs[-1].get("head_sha", "") if runs else "")')"
+build_sha="$(curl --fail --location --silent --show-error "$api_url" | node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const runs=JSON.parse(d).workflow_runs||[];runs.sort((a,b)=>(a.created_at||"").localeCompare(b.created_at||""));process.stdout.write(runs.length?runs[runs.length-1].head_sha||"":"");});')"
 if [ -z "$build_sha" ]; then
   echo "No Luanti WASM build run is available for the engine branch."
   exit 1
@@ -39,8 +39,18 @@ tar -xzf "$archive" -C www
 
 # Mobile browsers otherwise use a 980px layout viewport, which makes the
 # game canvas and touch controls render at desktop scale on narrow phones.
-python3 - <<'PY'
-from pathlib import Path
+node <<'NODE'
+const fs = require('fs');
+const file = 'www/index.html';
+let html = fs.readFileSync(file, 'utf8');
+const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
+if (!html.includes('name="viewport"')) {
+  const needle = '<meta charset="utf-8">';
+  if (!html.includes(needle)) throw new Error('Could not find charset meta tag; refusing an unsafe HTML patch.');
+  html = html.replace(needle, needle + '\\n    ' + viewport);
+}
+fs.writeFileSync(file, html);
+NODEfrom pathlib import Path
 page = Path("www/index.html")
 html = page.read_text()
 viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
