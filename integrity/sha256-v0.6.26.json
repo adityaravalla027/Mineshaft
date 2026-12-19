@@ -7,8 +7,8 @@
   "files": [
     {
       "path": ".github/workflows/android-apk.yml",
-      "sha256": "8b71357aeed9bab63509f42faba06725c7599239830863043f12d049c8c803ea",
-      "bytes": 2796
+      "sha256": "6a0db296780180241dec74390ec2e93f3a5a76b787156c05759b1081dea910f5",
+      "bytes": 2798
     },
     {
       "path": ".github/workflows/cloudflare-deploy.yml",
