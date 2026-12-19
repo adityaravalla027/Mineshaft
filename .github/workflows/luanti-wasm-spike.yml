@@ -1,0 +1,114 @@
+name: Luanti WASM engine spike
+
+on:
+  push:
+    branches:
+      - engine/luanti-wasm-spike
+    paths:
+      - ".github/workflows/luanti-wasm-spike.yml"
+      - "scripts/**"
+      - "ENGINE_EVALUATION_LUANTI_WASM.md"
+      - "THIRD_PARTY_NOTICES.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: luanti-wasm-spike
+  cancel-in-progress: true
+
+jobs:
+  build-browser-engine:
+    name: Build Luanti WASM + Mineclonia (evaluation only)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Mineshaft evaluation branch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Luanti WebAssembly port
+        uses: actions/checkout@v4
+        with:
+          repository: paradust7/luanti-wasm
+          ref: 9d33f63176aa4d46c069274610b148a13b03c00f
+          path: luanti-wasm
+          persist-credentials: false
+
+      - name: Checkout pinned Mineclonia game source
+        uses: actions/checkout@v4
+        with:
+          repository: mineclonia-mirror/mineclonia
+          ref: 0104c4cc730b114280a990bf6c5fc94c3ca6c9e5
+          path: mineclonia
+          persist-credentials: false
+
+      - name: Record pinned source revisions
+        run: |
+          git -C luanti-wasm rev-parse HEAD
+          git -C mineclonia rev-parse HEAD
+          test -f mineclonia/game.conf
+          test -f mineclonia/LEGAL.md
+          test -f mineclonia/LICENSE.txt
+
+      - name: Install native build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake tclsh git wget curl python3 xz-utils \
+            ca-certificates pkg-config
+
+      - name: Configure Mineshaft game pack
+        env:
+          MINECLONIA_DIR: \${{ github.workspace }}/mineclonia
+        run: |
+          install -m 0755 scripts/deploy-mineshaft-pack.sh luanti-wasm/deploy.sh
+          python3 - <<'PY'
+          from pathlib import Path
+
+          page = Path("luanti-wasm/static/index.html")
+          source = page.read_text()
+          needle = "const mtl = new LuantiLauncher();"
+          replacement = needle + """
+                    // Mineshaft evaluation: install and open the pinned Mineclonia game.
+                    mtl.setConf("default_game", "mineclonia");
+                    if (!args.packs.includes("mineclonia")) args.packs.push("mineclonia");
+          """
+          if source.count(needle) != 1:
+              raise SystemExit("Expected one LuantiLauncher construction point; refusing an unsafe patch.")
+          page.write_text(source.replace(needle, replacement))
+          PY
+
+      - name: Build Luanti browser runtime and Mineclonia pack
+        env:
+          MINECLONIA_DIR: \${{ github.workspace }}/mineclonia
+        working-directory: luanti-wasm
+        run: |
+          ./build_all.sh
+          test -s www/index.html
+          find www -type f | sort
+          echo "Total output size:"
+          du -sh www
+          echo "Largest output files:"
+          find www -type f -printf '%s %p\n' | sort -nr | head -20
+          release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
+          test -s "$release_dir/luanti.js"
+          test -s "$release_dir/luanti.wasm"
+          test -s "$release_dir/packs/mineclonia.pack"
+
+      - name: Verify isolation headers are present
+        working-directory: luanti-wasm
+        run: |
+          test -s www/.htaccess
+          grep -q "Cross-Origin-Opener-Policy" www/.htaccess
+          grep -q "Cross-Origin-Embedder-Policy" www/.htaccess
+          release_dir="$(find www -mindepth 1 -maxdepth 1 -type d | head -1)"
+          test -s "$release_dir/packs/mineclonia.pack"
+
+      - name: Upload experimental browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mineshaft-luanti-wasm-spike
+          path: luanti-wasm/www/
+          if-no-files-found: error
+          retention-days: 7
