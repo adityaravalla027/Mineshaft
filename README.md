@@ -1,6 +1,13 @@
 # MAATI — Living Worlds
 
-Version 0.6.23 — all 0.6.22 gameplay plus an installable offline app shell, same-origin asset caching, safe-area-aware touch layouts and reduced-motion support (`maati.world-port/5`). An original browser-based voxel sandbox inspired by block-building survival games, with an Indian monsoon-frontier setting.
+Version 0.6.24 — introduces an original pixel-art block texture atlas, offline texture caching and Mineshaft product branding while retaining the existing gameplay and world-port contracts. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+
+## 0.6.24 — original pixel texture pack
+
+- Replaced the color-noise canvas atlas with a dedicated 8-column, 10-row original pixel-art atlas covering the current 26 block IDs and their top/side/bottom faces.
+- Kept the `createBlockAtlas()` return shape and `tileUV(blockId, face)` contract stable; world chunk meshing and gameplay modules remain unchanged.
+- Added nearest-neighbour filtering, sRGB texture color handling and offline cache coverage for the atlas asset.
+- Updated app identity and install metadata to Mineshaft.
 
 ## 0.6.23 — installable offline shell and responsive polish
 
