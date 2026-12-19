@@ -1,0 +1,23 @@
+{
+  "name": "maati-living-worlds",
+  "version": "0.6.23",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node --test && npm run test:runtime-stub",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:runtime-stub": "node --no-warnings --experimental-loader ./tests/helpers/three-stub-loader.mjs ./tests/world-runtime-stub-smoke.mjs && node --no-warnings --experimental-loader ./tests/helpers/three-stub-loader.mjs ./tests/chunk-meshing-stub-smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "7.1.12"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "packageManager": "npm@10.9.2"
+}
