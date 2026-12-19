@@ -1,11 +1,12 @@
 /* MAATI offline app shell. Gameplay state remains in the browser's local save store. */
-const APP_VERSION = '0.6.23';
+const APP_VERSION = '0.6.24';
 const CACHE_NAME = `maati-app-shell-${APP_VERSION}`;
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
   './icons/maati-192.png',
   './icons/maati-512.png',
+  './textures/mineshaft-atlas.svg',
 ];
 
 self.addEventListener('install', event => {
@@ -63,7 +64,8 @@ self.addEventListener('fetch', event => {
 
   const isAppAsset = url.pathname.startsWith('/assets/') ||
     url.pathname === '/manifest.webmanifest' ||
-    url.pathname.startsWith('/icons/');
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/textures/');
   if (!isAppAsset) return;
 
   event.respondWith((async () => {
