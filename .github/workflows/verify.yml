@@ -19,7 +19,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Run unit and runtime smoke tests
+      - name: Run unit, runtime and SHA-256 integrity checks
         run: npm test
       - name: Build production bundle
         run: npm run build
