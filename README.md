@@ -1,8 +1,16 @@
 # Mineshaft — Living Worlds
 
-Version 0.6.24 — adds an original pixel-art block atlas for the existing renderer, offline texture-asset caching and Mineshaft product branding while retaining the gameplay and world-port contracts. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+Version 0.6.25 — adds a complete original pixel-art texture pack for every registered block face and every current inventory item, with offline caching and a catalog; existing gameplay and world-port contracts remain compatible. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
 
-## 0.6.24 — original pixel texture pack
+## 0.6.25 — complete pixel texture pack
+
+- Added 78 hand-authored 16×16 block-face tiles covering all 26 registered block IDs: top, side and bottom. Textures include grass cap and soil, layered dirt, stone and ore seams, cobble joints, log rings and bark, leaves, water highlights, workbench/furnace details, snow, sandstone, monsoon mud, furrowed farmland, crop stages, hay and torch details.
+- Added 41 original item sprites covering blocks, materials, food, seeds, ingots and wooden/stone/iron tools.
+- Wired the sprite sheet into hotbar and inventory icons through the HUD presentation layer; gameplay item IDs and inventory data remain unchanged.
+- Added `public/textures/texture-pack.json` with exact block-face UV and item-icon coordinates.
+- Updated offline precache for the block atlas, item atlas and catalog. Added asset-coverage tests and refreshed the SHA-256 release manifest.
+
+## 0.6.24 — original pixel texture atlas
 
 - Added a dedicated 8-column, 10-row original SVG pixel-art atlas covering the current 26 block IDs and their top/side/bottom faces.
 - Updated the presentation-only `createBlockAtlas()` adapter to load the SVG while preserving its `texture` and `tileUV(blockId, face)` contract; world chunk meshing and gameplay systems remain unchanged.
@@ -48,6 +56,13 @@ npm run test
 npm run build
 npm run preview
 ```
+
+## Texture pack
+
+- Block atlas: `public/textures/mineshaft-atlas.svg` (128×160; 8×10 tiles at 16×16).
+- Item atlas: `public/textures/items.svg` (128×96; 8 columns of 16×16 icons).
+- Catalog and coordinate map: `public/textures/texture-pack.json`.
+- Release integrity: `integrity/sha256-v0.6.25.json`.
 
 ## Current systems
 
