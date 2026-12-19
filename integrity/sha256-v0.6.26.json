@@ -7,8 +7,8 @@
   "files": [
     {
       "path": ".github/workflows/android-apk.yml",
-      "sha256": "6a0db296780180241dec74390ec2e93f3a5a76b787156c05759b1081dea910f5",
-      "bytes": 2798
+      "sha256": "c345d917ebf3a1f6bd738453bcaca2e414a4b97346fa41a2f99c3b776ff99d9f",
+      "bytes": 3436
     },
     {
       "path": ".github/workflows/cloudflare-deploy.yml",
@@ -42,8 +42,8 @@
     },
     {
       "path": "package.json",
-      "sha256": "9b3cd597b220945ffb9693e14105d6025aec20796c4895bae246d524c67d96d3",
-      "bytes": 798
+      "sha256": "71618ee17414cc27f72241f466bea61961a153fabcbf1f369559d373c0b9f5c5",
+      "bytes": 843
     },
     {
       "path": "public/icons/mineshaft.svg",
@@ -142,8 +142,8 @@
     },
     {
       "path": "tests/android-packaging.test.js",
-      "sha256": "c67b46347b7751400194961ddef4bd6c522e7f57304a5f0d01c49ec4bea39b8c",
-      "bytes": 3425
+      "sha256": "f8164c52d01af407109d251c94017f426536b38c7b6e9c95cb2a26e26240c32d",
+      "bytes": 4223
     },
     {
       "path": "tests/gameplay-systems.test.js",
