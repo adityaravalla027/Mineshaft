@@ -1,4 +1,4 @@
-# MAATI — Living Worlds
+# Mineshaft — Living Worlds
 
 Version 0.6.24 — introduces an original pixel-art block texture atlas, offline texture caching and Mineshaft product branding while retaining the existing gameplay and world-port contracts. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
 
