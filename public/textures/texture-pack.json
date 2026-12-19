@@ -1,0 +1,714 @@
+{
+  "name": "Mineshaft Original Pixel Texture Pack",
+  "packVersion": "1.0.0",
+  "gameVersion": "0.6.25",
+  "author": "Mineshaft",
+  "license": "Original project assets; no Minecraft textures or proprietary assets included.",
+  "tileSize": 16,
+  "blocks": {
+    "file": "mineshaft-atlas.svg",
+    "columns": 8,
+    "rows": 10,
+    "width": 128,
+    "height": 160,
+    "faceOrder": [
+      "top",
+      "side",
+      "bottom"
+    ],
+    "entries": [
+      {
+        "id": 1,
+        "key": "GRASS",
+        "faces": {
+          "top": [
+            0,
+            0
+          ],
+          "side": [
+            1,
+            0
+          ],
+          "bottom": [
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "key": "DIRT",
+        "faces": {
+          "top": [
+            3,
+            0
+          ],
+          "side": [
+            4,
+            0
+          ],
+          "bottom": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "key": "STONE",
+        "faces": {
+          "top": [
+            6,
+            0
+          ],
+          "side": [
+            7,
+            0
+          ],
+          "bottom": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "key": "COBBLESTONE",
+        "faces": {
+          "top": [
+            1,
+            1
+          ],
+          "side": [
+            2,
+            1
+          ],
+          "bottom": [
+            3,
+            1
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "key": "WOOD",
+        "faces": {
+          "top": [
+            4,
+            1
+          ],
+          "side": [
+            5,
+            1
+          ],
+          "bottom": [
+            6,
+            1
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "key": "LEAVES",
+        "faces": {
+          "top": [
+            7,
+            1
+          ],
+          "side": [
+            0,
+            2
+          ],
+          "bottom": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "key": "SAND",
+        "faces": {
+          "top": [
+            2,
+            2
+          ],
+          "side": [
+            3,
+            2
+          ],
+          "bottom": [
+            4,
+            2
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "key": "WATER",
+        "faces": {
+          "top": [
+            5,
+            2
+          ],
+          "side": [
+            6,
+            2
+          ],
+          "bottom": [
+            7,
+            2
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "key": "BEDROCK",
+        "faces": {
+          "top": [
+            0,
+            3
+          ],
+          "side": [
+            1,
+            3
+          ],
+          "bottom": [
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "key": "COAL_ORE",
+        "faces": {
+          "top": [
+            3,
+            3
+          ],
+          "side": [
+            4,
+            3
+          ],
+          "bottom": [
+            5,
+            3
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "key": "IRON_ORE",
+        "faces": {
+          "top": [
+            6,
+            3
+          ],
+          "side": [
+            7,
+            3
+          ],
+          "bottom": [
+            0,
+            4
+          ]
+        }
+      },
+      {
+        "id": 12,
+        "key": "CLAY",
+        "faces": {
+          "top": [
+            1,
+            4
+          ],
+          "side": [
+            2,
+            4
+          ],
+          "bottom": [
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "id": 13,
+        "key": "PLANKS",
+        "faces": {
+          "top": [
+            4,
+            4
+          ],
+          "side": [
+            5,
+            4
+          ],
+          "bottom": [
+            6,
+            4
+          ]
+        }
+      },
+      {
+        "id": 14,
+        "key": "CRAFTING_TABLE",
+        "faces": {
+          "top": [
+            7,
+            4
+          ],
+          "side": [
+            0,
+            5
+          ],
+          "bottom": [
+            1,
+            5
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "key": "FURNACE",
+        "faces": {
+          "top": [
+            2,
+            5
+          ],
+          "side": [
+            3,
+            5
+          ],
+          "bottom": [
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "id": 16,
+        "key": "SNOW",
+        "faces": {
+          "top": [
+            5,
+            5
+          ],
+          "side": [
+            6,
+            5
+          ],
+          "bottom": [
+            7,
+            5
+          ]
+        }
+      },
+      {
+        "id": 17,
+        "key": "SANDSTONE",
+        "faces": {
+          "top": [
+            0,
+            6
+          ],
+          "side": [
+            1,
+            6
+          ],
+          "bottom": [
+            2,
+            6
+          ]
+        }
+      },
+      {
+        "id": 18,
+        "key": "MUD",
+        "faces": {
+          "top": [
+            3,
+            6
+          ],
+          "side": [
+            4,
+            6
+          ],
+          "bottom": [
+            5,
+            6
+          ]
+        }
+      },
+      {
+        "id": 19,
+        "key": "FARMLAND",
+        "faces": {
+          "top": [
+            6,
+            6
+          ],
+          "side": [
+            7,
+            6
+          ],
+          "bottom": [
+            0,
+            7
+          ]
+        }
+      },
+      {
+        "id": 20,
+        "key": "WHEAT_CROP",
+        "faces": {
+          "top": [
+            1,
+            7
+          ],
+          "side": [
+            2,
+            7
+          ],
+          "bottom": [
+            3,
+            7
+          ]
+        }
+      },
+      {
+        "id": 21,
+        "key": "HAY",
+        "faces": {
+          "top": [
+            4,
+            7
+          ],
+          "side": [
+            5,
+            7
+          ],
+          "bottom": [
+            6,
+            7
+          ]
+        }
+      },
+      {
+        "id": 22,
+        "key": "TORCH",
+        "faces": {
+          "top": [
+            7,
+            7
+          ],
+          "side": [
+            0,
+            8
+          ],
+          "bottom": [
+            1,
+            8
+          ]
+        }
+      },
+      {
+        "id": 23,
+        "key": "WHEAT_CROP_1",
+        "faces": {
+          "top": [
+            2,
+            8
+          ],
+          "side": [
+            3,
+            8
+          ],
+          "bottom": [
+            4,
+            8
+          ]
+        }
+      },
+      {
+        "id": 24,
+        "key": "WHEAT_CROP_2",
+        "faces": {
+          "top": [
+            5,
+            8
+          ],
+          "side": [
+            6,
+            8
+          ],
+          "bottom": [
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "id": 25,
+        "key": "WHEAT_CROP_3",
+        "faces": {
+          "top": [
+            0,
+            9
+          ],
+          "side": [
+            1,
+            9
+          ],
+          "bottom": [
+            2,
+            9
+          ]
+        }
+      },
+      {
+        "id": 26,
+        "key": "WHEAT_CROP_4",
+        "faces": {
+          "top": [
+            3,
+            9
+          ],
+          "side": [
+            4,
+            9
+          ],
+          "bottom": [
+            5,
+            9
+          ]
+        }
+      }
+    ]
+  },
+  "items": {
+    "file": "items.svg",
+    "columns": 8,
+    "rows": 6,
+    "width": 128,
+    "height": 96,
+    "entries": {
+      "GRASS": {
+        "x": 0,
+        "y": 0,
+        "index": 0
+      },
+      "DIRT": {
+        "x": 1,
+        "y": 0,
+        "index": 1
+      },
+      "STONE": {
+        "x": 2,
+        "y": 0,
+        "index": 2
+      },
+      "COBBLESTONE": {
+        "x": 3,
+        "y": 0,
+        "index": 3
+      },
+      "WOOD": {
+        "x": 4,
+        "y": 0,
+        "index": 4
+      },
+      "LEAVES": {
+        "x": 5,
+        "y": 0,
+        "index": 5
+      },
+      "SAND": {
+        "x": 6,
+        "y": 0,
+        "index": 6
+      },
+      "COAL": {
+        "x": 7,
+        "y": 0,
+        "index": 7
+      },
+      "IRON_ORE": {
+        "x": 0,
+        "y": 1,
+        "index": 8
+      },
+      "CLAY": {
+        "x": 1,
+        "y": 1,
+        "index": 9
+      },
+      "PLANKS": {
+        "x": 2,
+        "y": 1,
+        "index": 10
+      },
+      "CRAFTING_TABLE": {
+        "x": 3,
+        "y": 1,
+        "index": 11
+      },
+      "FURNACE": {
+        "x": 4,
+        "y": 1,
+        "index": 12
+      },
+      "SNOW": {
+        "x": 5,
+        "y": 1,
+        "index": 13
+      },
+      "SANDSTONE": {
+        "x": 6,
+        "y": 1,
+        "index": 14
+      },
+      "MUD": {
+        "x": 7,
+        "y": 1,
+        "index": 15
+      },
+      "FARMLAND": {
+        "x": 0,
+        "y": 2,
+        "index": 16
+      },
+      "WHEAT_CROP": {
+        "x": 1,
+        "y": 2,
+        "index": 17
+      },
+      "HAY": {
+        "x": 2,
+        "y": 2,
+        "index": 18
+      },
+      "TORCH": {
+        "x": 3,
+        "y": 2,
+        "index": 19
+      },
+      "STICKS": {
+        "x": 4,
+        "y": 2,
+        "index": 20
+      },
+      "WOODEN_PICKAXE": {
+        "x": 5,
+        "y": 2,
+        "index": 21
+      },
+      "WOODEN_AXE": {
+        "x": 6,
+        "y": 2,
+        "index": 22
+      },
+      "WOODEN_SWORD": {
+        "x": 7,
+        "y": 2,
+        "index": 23
+      },
+      "WOODEN_SHOVEL": {
+        "x": 0,
+        "y": 3,
+        "index": 24
+      },
+      "WOODEN_HOE": {
+        "x": 1,
+        "y": 3,
+        "index": 25
+      },
+      "STONE_PICKAXE": {
+        "x": 2,
+        "y": 3,
+        "index": 26
+      },
+      "STONE_AXE": {
+        "x": 3,
+        "y": 3,
+        "index": 27
+      },
+      "STONE_SWORD": {
+        "x": 4,
+        "y": 3,
+        "index": 28
+      },
+      "STONE_SHOVEL": {
+        "x": 5,
+        "y": 3,
+        "index": 29
+      },
+      "STONE_HOE": {
+        "x": 6,
+        "y": 3,
+        "index": 30
+      },
+      "IRON_INGOT": {
+        "x": 7,
+        "y": 3,
+        "index": 31
+      },
+      "IRON_PICKAXE": {
+        "x": 0,
+        "y": 4,
+        "index": 32
+      },
+      "IRON_AXE": {
+        "x": 1,
+        "y": 4,
+        "index": 33
+      },
+      "IRON_SWORD": {
+        "x": 2,
+        "y": 4,
+        "index": 34
+      },
+      "IRON_SHOVEL": {
+        "x": 3,
+        "y": 4,
+        "index": 35
+      },
+      "IRON_HOE": {
+        "x": 4,
+        "y": 4,
+        "index": 36
+      },
+      "WHEAT": {
+        "x": 5,
+        "y": 4,
+        "index": 37
+      },
+      "WHEAT_SEEDS": {
+        "x": 6,
+        "y": 4,
+        "index": 38
+      },
+      "RAW_MEAT": {
+        "x": 7,
+        "y": 4,
+        "index": 39
+      },
+      "COOKED_MEAT": {
+        "x": 0,
+        "y": 5,
+        "index": 40
+      }
+    }
+  },
+  "coverage": {
+    "registeredBlocks": 26,
+    "blockFaceTiles": 78,
+    "itemIcons": 41,
+    "formats": [
+      "SVG",
+      "JSON"
+    ],
+    "pixelArt": true
+  }
+}
