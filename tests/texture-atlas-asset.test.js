@@ -73,7 +73,7 @@ test('runtime texture loader preserves chunk tile UV contract', async () => {
 
 test('service worker precaches and caches the complete texture pack offline', async () => {
   const source = await readFile(serviceWorkerUrl, 'utf8');
-  assert.match(source, /APP_VERSION = '0\.6\.25'/);
+  assert.match(source, /APP_VERSION = '0\.6\.26'/);
   assert.match(source, /\.\/textures\/mineshaft-atlas\.svg/);
   assert.match(source, /\.\/textures\/items\.svg/);
   assert.match(source, /\.\/textures\/texture-pack\.json/);
