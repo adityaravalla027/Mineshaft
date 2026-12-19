@@ -24,11 +24,6 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
-      - name: Checkout Mineshaft evaluation branch
-        uses: actions/checkout@v4
-        with:
-          ref: engine/luanti-wasm-spike
-
       - name: Checkout pinned Luanti WebAssembly port
         uses: actions/checkout@v4
         with:
@@ -64,7 +59,8 @@ jobs:
         env:
           MINECLONIA_DIR: ${{ github.workspace }}/mineclonia
         run: |
-          install -m 0755 scripts/deploy-mineshaft-pack.sh luanti-wasm/deploy.sh
+          curl -fsSL https://raw.githubusercontent.com/adityaravalla027/Mineshaft/engine/luanti-wasm-spike/scripts/deploy-mineshaft-pack.sh -o luanti-wasm/deploy.sh
+          chmod 0755 luanti-wasm/deploy.sh
           python3 - <<'PY'
           from pathlib import Path
 
