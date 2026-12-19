@@ -102,8 +102,8 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "9e8edf5466247129af5076b9c61a06019e619df857ba95e8d4d0a64aca4114e2",
-      "bytes": 594
+      "sha256": "285dd5338ada1695dc8bf5deedc05b996868c781db97b02a14fc4cf73e65c4eb",
+      "bytes": 709
     },
     {
       "path": "scripts/verify-integrity.mjs",
