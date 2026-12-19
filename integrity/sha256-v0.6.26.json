@@ -7,8 +7,8 @@
   "files": [
     {
       "path": ".github/workflows/android-apk.yml",
-      "sha256": "84661fa9fb6aacfa645b1280571686677029defd597a98900ab52037cfcc3cb1",
-      "bytes": 2185
+      "sha256": "4cd6bdfe77d75758b37c43a12582254b9b934052f7eb74874efd6fa3f940cdc2",
+      "bytes": 2301
     },
     {
       "path": ".github/workflows/cloudflare-deploy.yml",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "4807a8423cbb106ebfc62923b72f4c26859259188e0cfb479700725ae34b7339",
+      "sha256": "2ae5c28c8959b2ff169bd1a9a70a3687238cdd4dcbe492fd448eecd59fcddd38",
       "bytes": 700
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "tests/android-packaging.test.js",
-      "sha256": "54b0b4edcf300321b0c668a4a3f1a31f289d7c3c3206e4fd001fcb9b3f9f5baa",
-      "bytes": 3146
+      "sha256": "c67b46347b7751400194961ddef4bd6c522e7f57304a5f0d01c49ec4bea39b8c",
+      "bytes": 3425
     },
     {
       "path": "tests/gameplay-systems.test.js",
