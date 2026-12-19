@@ -1,44 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-# Vercel publishes only a verified artifact produced by GitHub Actions.
-# Vercel does not run the C++/Emscripten build; the browser bundle is compiled
-# in GitHub Actions and downloaded here by its immutable release tag.
 api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
 build_sha="$(curl --fail --location --silent --show-error "$api_url" | node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const runs=JSON.parse(d).workflow_runs||[];runs.sort((a,b)=>(a.created_at||"").localeCompare(b.created_at||""));process.stdout.write(runs.length?runs[runs.length-1].head_sha||"":"");});')"
-if [ -z "$build_sha" ]; then
-  echo "No Luanti WASM build run is available for the engine branch."
-  exit 1
-fi
-
-short_sha="${build_sha:0:12}"
+if [ -z "$build_sha" ]; then echo "No Luanti WASM build run is available."; exit 1; fi
+short_sha="\${build_sha:0:12}"
 release_tag="engine-spike-$short_sha"
 asset_url="https://github.com/adityaravalla027/Mineshaft/releases/download/$release_tag/mineshaft-web-engine.tar.gz"
-
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 archive="$tmp_dir/mineshaft-web-engine.tar.gz"
-
-# The publisher waits for the exact workflow run and uploads this immutable tag.
 downloaded=false
 for attempt in $(seq 1 180); do
-  if curl --fail --location --silent --show-error "$asset_url" --output "$archive"; then
-    downloaded=true
-    break
-  fi
+  if curl --fail --location --silent --show-error "$asset_url" --output "$archive"; then downloaded=true; break; fi
   sleep 10
 done
-
-if [ "$downloaded" != true ] || [ ! -s "$archive" ]; then
-  echo "Verified engine artifact $release_tag was not published."
-  exit 1
-fi
-
+if [ "$downloaded" != true ] || [ ! -s "$archive" ]; then echo "Verified artifact $release_tag was not published."; exit 1; fi
 mkdir -p www
 tar -xzf "$archive" -C www
 
-# Mobile browsers otherwise use a 980px layout viewport, which makes the
-# game canvas and touch controls render at desktop scale on narrow phones.
+# Mobile viewport patch. Use Node, which is present in the Vercel builder.
 node <<'NODE'
 const fs = require('fs');
 const file = 'www/index.html';
@@ -47,37 +27,17 @@ const viewport = '<meta name="viewport" content="width=device-width, initial-sca
 if (!html.includes('name="viewport"')) {
   const needle = '<meta charset="utf-8">';
   if (!html.includes(needle)) throw new Error('Could not find charset meta tag; refusing an unsafe HTML patch.');
-  html = html.replace(needle, needle + '\\n    ' + viewport);
+  html = html.replace(needle, needle + '\n    ' + viewport);
 }
 fs.writeFileSync(file, html);
-NODEfrom pathlib import Path
-page = Path("www/index.html")
-html = page.read_text()
-viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-if 'name="viewport"' not in html:
-    needle = '<meta charset="utf-8">'
-    if needle not in html:
-        raise SystemExit("Could not find charset meta tag; refusing an unsafe HTML patch.")
-    html = html.replace(needle, needle + "\n    " + viewport, 1)
-page.write_text(html)
-PY
+NODE
 
-# Ship upstream notices with the browser bundle. The Mineclonia game pack also
-# retains its own LEGAL.md, LICENSE.txt and per-mod notices internally.
+# Include full upstream notices for the bundled open-source projects.
 mkdir -p www/licenses
-curl --fail --location --silent --show-error \
-  "https://raw.githubusercontent.com/paradust7/luanti/27e23e447ba6e0d0c67bd9e63aac19c703d1f3c0/LICENSE.txt" \
-  --output www/licenses/LUANTI-LICENSE.txt
-curl --fail --location --silent --show-error \
-  "https://raw.githubusercontent.com/paradust7/luanti-wasm/9d33f63176aa4d46c069274610b148a13b03c00f/LICENSE" \
-  --output www/licenses/LUANTI-WASM-LICENSE.txt
-curl --fail --location --silent --show-error \
-  "https://raw.githubusercontent.com/mineclonia-mirror/mineclonia/0104c4cc730b114280a990bf6c5fc94c3ca6c9e5/LICENSE.txt" \
-  --output www/licenses/MINECLONIA-GPL-3.0.txt
-curl --fail --location --silent --show-error \
-  "https://raw.githubusercontent.com/mineclonia-mirror/mineclonia/0104c4cc730b114280a990bf6c5fc94c3ca6c9e5/LEGAL.md" \
-  --output www/licenses/MINECLONIA-LEGAL.md
-
+curl --fail --location --silent --show-error "https://raw.githubusercontent.com/paradust7/luanti/27e23e447ba6e0d0c67bd9e63aac19c703d1f3c0/LICENSE.txt" --output www/licenses/LUANTI-LICENSE.txt
+curl --fail --location --silent --show-error "https://raw.githubusercontent.com/paradust7/luanti-wasm/9d33f63176aa4d46c069274610b148a13b03c00f/LICENSE" --output www/licenses/LUANTI-WASM-LICENSE.txt
+curl --fail --location --silent --show-error "https://raw.githubusercontent.com/mineclonia-mirror/mineclonia/0104c4cc730b114280a990bf6c5fc94c3ca6c9e5/LICENSE.txt" --output www/licenses/MINECLONIA-GPL-3.0.txt
+curl --fail --location --silent --show-error "https://raw.githubusercontent.com/mineclonia-mirror/mineclonia/0104c4cc730b114280a990bf6c5fc94c3ca6c9e5/LEGAL.md" --output www/licenses/MINECLONIA-LEGAL.md
 cat > www/THIRD_PARTY_NOTICES.md <<'EOF'
 # Mineshaft — third-party notices
 
@@ -132,6 +92,5 @@ test -s www/licenses/LUANTI-LICENSE.txt
 test -s www/licenses/LUANTI-WASM-LICENSE.txt
 test -s www/licenses/MINECLONIA-GPL-3.0.txt
 grep -q 'name="viewport"' www/index.html
-
-echo "Mineshaft browser bundle $release_tag extracted, mobile viewport applied, and notices installed."
+echo "Mineshaft bundle $release_tag extracted, mobile viewport applied, notices installed."
 du -sh www
