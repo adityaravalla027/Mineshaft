@@ -3,7 +3,7 @@ set -euo pipefail
 api_url="https://api.github.com/repos/adityaravalla027/Mineshaft/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
 build_sha="$(curl --fail --location --silent --show-error "$api_url" | node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const runs=JSON.parse(d).workflow_runs||[];runs.sort((a,b)=>(a.created_at||"").localeCompare(b.created_at||""));process.stdout.write(runs.length?runs[runs.length-1].head_sha||"":"");});')"
 if [ -z "$build_sha" ]; then echo "No Luanti WASM build run is available."; exit 1; fi
-short_sha="\${build_sha:0:12}"
+short_sha="${build_sha:0:12}"
 release_tag="engine-spike-$short_sha"
 asset_url="https://github.com/adityaravalla027/Mineshaft/releases/download/$release_tag/mineshaft-web-engine.tar.gz"
 tmp_dir="$(mktemp -d)"
