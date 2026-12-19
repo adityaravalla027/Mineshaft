@@ -56,7 +56,7 @@ test('HUD selects the item atlas and CSS maps every catalog icon', async () => {
     readFile(cssUrl, 'utf8'),
     readFile(catalogUrl, 'utf8').then(JSON.parse),
   ]);
-  assert.match(hud, /class="item-icon" data-icon="\$\{slot\.key\}"/);
+  assert.match(hud, /class="item-icon\$\{slot\.count>0\?'':' empty'\}" data-icon="\$\{slot\.count>0\?slot\.key:''\}"/);
   assert.match(hud, /class="item-icon" data-icon="\$\{item\.key\}"/);
   assert.match(css, /background-image:url\('\/textures\/items\.svg'\)/);
   for (const key of Object.keys(catalog.items.entries)) assert.ok(css.includes(`data-icon="${key}"`), `CSS missing item position ${key}`);
