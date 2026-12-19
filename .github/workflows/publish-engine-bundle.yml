@@ -1,0 +1,103 @@
+name: Publish Mineshaft browser engine bundle
+
+on:
+  push:
+    branches:
+      - engine/luanti-wasm-spike
+    paths:
+      - "deployment/build-vercel-engine.sh"
+      - ".github/workflows/publish-engine-bundle.yml"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: mineshaft-engine-bundle-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Wait for verified WASM build and publish bundle
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Wait for the latest Luanti WASM build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/${GITHUB_REPOSITORY}/actions/workflows/luanti-wasm-spike.yml/runs?branch=engine%2Fluanti-wasm-spike&per_page=20"
+
+          for attempt in $(seq 1 360); do
+            response="$(gh api "$api")"
+            run="$(jq -c '.workflow_runs | sort_by(.created_at) | last' <<< "$response")"
+
+            if [ -z "$run" ] || [ "$run" = "null" ]; then
+              echo "No Luanti WASM build run found."
+              exit 1
+            fi
+
+            run_id="$(jq -r '.id' <<< "$run")"
+            status="$(jq -r '.status' <<< "$run")"
+            conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+            build_sha="$(jq -r '.head_sha' <<< "$run")"
+
+            echo "Build run $run_id: status=$status conclusion=$conclusion"
+
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" != "success" ]; then
+                echo "Latest Luanti WASM build did not succeed."
+                exit 1
+              fi
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              echo "build_sha=$build_sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            sleep 20
+          done
+
+          echo "Timed out waiting for the Luanti WASM build."
+          exit 1
+
+      - name: Download the verified browser build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mineshaft-artifact"
+          gh run download "${{ steps.build.outputs.run_id }}"             --repo "$GITHUB_REPOSITORY"             --name mineshaft-luanti-wasm-spike             --dir "$RUNNER_TEMP/mineshaft-artifact"
+
+          test -s "$RUNNER_TEMP/mineshaft-artifact/index.html"
+          release_dir="$(find "$RUNNER_TEMP/mineshaft-artifact" -mindepth 1 -maxdepth 1 -type d | head -1)"
+          test -n "$release_dir"
+          test -s "$release_dir/luanti.wasm"
+          test -s "$release_dir/packs/mineclonia.pack"
+
+      - name: Package static Vercel deployment
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/mineshaft-web-engine.tar.gz"             -C "$RUNNER_TEMP/mineshaft-artifact" .
+          sha256sum "$RUNNER_TEMP/mineshaft-web-engine.tar.gz"
+          du -h "$RUNNER_TEMP/mineshaft-web-engine.tar.gz"
+
+      - name: Publish immutable GitHub release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          build_sha="${{ steps.build.outputs.build_sha }}"
+          short_sha="${build_sha:0:12}"
+          tag="engine-spike-$short_sha"
+          archive="$RUNNER_TEMP/mineshaft-web-engine.tar.gz"
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$archive#mineshaft-web-engine.tar.gz"               --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --latest
+          else
+            gh release create "$tag" "$archive#mineshaft-web-engine.tar.gz"               --repo "$GITHUB_REPOSITORY"               --target "$build_sha"               --title "Mineshaft browser engine $short_sha"               --notes "Verified Luanti WebAssembly + Mineclonia browser bundle. Source build: $build_sha. This is an independent, unofficial open-source project; see the repository third-party notices."               --latest
+          fi
+
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"
