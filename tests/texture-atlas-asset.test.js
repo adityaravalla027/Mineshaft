@@ -24,7 +24,8 @@ test('texture loader preserves the existing chunk-facing atlas contract', async 
   const source = await readFile(loader, 'utf8');
   assert.match(source, /export function createBlockAtlas\(\)/);
   assert.match(source, /tileUV\(blockId, face\)/);
-  assert.match(source, /textures\/mineshaft-atlas\.svg/);
+  assert.match(source, /document\.createElement\('canvas'\)/);
+  assert.match(source, /new THREE\.CanvasTexture\(canvas\)/);
   assert.match(source, /THREE\.NearestFilter/);
 });
 
