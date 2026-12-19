@@ -1,0 +1,89 @@
+name: Build Mineshaft Android APK
+
+on:
+  push:
+    branches:
+      - engine/luanti-wasm-spike
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mineshaft-android-apk
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out Mineshaft source
+        uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: engine/luanti-wasm-spike
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install pinned Capacitor Android tooling
+        run: npm install --no-save --package-lock=false --no-audit --no-fund @capacitor/core@8.7.1 @capacitor/android@8.7.1 @capacitor/cli@8.7.1 @capacitor/assets@4.0.0
+
+      - name: Run game regression tests
+        run: npm test
+
+      - name: Build the same web bundle used by the website
+        run: npm run build
+
+      - name: Generate the Android application shell
+        run: npx cap add android
+
+      - name: Generate Mineshaft launcher and splash assets
+        run: npx capacitor-assets generate --android
+
+      - name: Copy the current web build into the Android app
+        run: npx cap sync android
+
+      - name: Build signed, installable debug APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK contains the built Mineshaft web game
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          unzip -l "$apk" > /tmp/mineshaft-apk-files.txt
+          grep -q 'assets/public/index.html' /tmp/mineshaft-apk-files.txt
+          grep -q 'assets/public/assets/' /tmp/mineshaft-apk-files.txt
+          echo "Installable APK verified:"
+          ls -lh "$apk"
+          sha256sum "$apk"
+
+      - name: Upload Mineshaft Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineshaft-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

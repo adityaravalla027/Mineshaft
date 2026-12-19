@@ -1,0 +1,105 @@
+name: Build and deploy Mineshaft to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - engine/luanti-wasm-spike
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Test, build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out Mineshaft
+        uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: engine/luanti-wasm-spike
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run gameplay regression tests
+        run: npm test
+
+      - name: Build the production web app
+        run: npm run build
+
+      - name: Validate Cloudflare Pages bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in dist/index.html dist/manifest.webmanifest dist/sw.js dist/icons/mineshaft.svg dist/_headers; do
+            test -s "$file" || { echo "::error::Missing required build output: $file"; exit 1; }
+          done
+          test -d dist/assets
+          grep -q 'assets/.*\.js' dist/index.html
+          echo "Mineshaft production bundle is ready."
+          du -sh dist
+
+      - name: Ensure Cloudflare Pages project exists
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_PAGES_PROJECT: mineshaft-living-worlds
+          PRODUCTION_BRANCH: engine/luanti-wasm-spike
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as GitHub Actions repository secrets. The token needs Account > Cloudflare Pages > Edit."
+            exit 1
+          fi
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          status="$(curl -sS -o /tmp/cf-pages-projects.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api?page=1&per_page=10")"
+          if [[ "$status" != "200" ]]; then
+            cat /tmp/cf-pages-projects.json
+            echo "::error::Cloudflare could not list Pages projects (HTTP $status). Check Account ID and Pages token permissions."
+            exit 1
+          fi
+          if node -e 'const d=require("/tmp/cf-pages-projects.json"); process.exit((d.result||[]).some(p=>p.name===process.env.CF_PAGES_PROJECT)?0:1)'; then
+            echo "Cloudflare Pages project already exists."
+          else
+            printf '{"name":"%s","production_branch":"%s"}' "$CF_PAGES_PROJECT" "$PRODUCTION_BRANCH" > /tmp/cf-pages-create.json
+            status="$(curl -sS -o /tmp/cf-pages-create-result.json -w '%{http_code}' \
+              -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H 'Content-Type: application/json' --data-binary @/tmp/cf-pages-create.json)"
+            if [[ "$status" != "200" && "$status" != "201" ]]; then
+              cat /tmp/cf-pages-create-result.json
+              echo "::error::Could not create the Cloudflare Pages project (HTTP $status)."
+              exit 1
+            fi
+            echo "Created Cloudflare Pages project: $CF_PAGES_PROJECT"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy dist --project-name=mineshaft-living-worlds --branch=engine/luanti-wasm-spike
+
+      - name: Publish live URL
+        run: |
+          {
+            echo "## Mineshaft — Cloudflare Pages"
+            echo "Production URL: https://mineshaft-living-worlds.pages.dev"
+            echo "Source branch: engine/luanti-wasm-spike"
+          } >> "$GITHUB_STEP_SUMMARY"

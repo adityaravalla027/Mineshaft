@@ -1,0 +1,12 @@
+{
+  "appId": "com.mineshaft.livingworlds",
+  "appName": "Mineshaft",
+  "webDir": "dist",
+  "backgroundColor": "#17251d",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
