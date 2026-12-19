@@ -1,4 +1,4 @@
-/* MAATI offline app shell. Gameplay state remains in the browser's local save store. */
+/* Mineshaft offline app shell. Gameplay state remains in the browser's local save store. */
 const APP_VERSION = '0.6.24';
 const CACHE_NAME = `maati-app-shell-${APP_VERSION}`;
 const APP_SHELL = [
