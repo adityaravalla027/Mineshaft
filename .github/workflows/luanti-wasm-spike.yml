@@ -80,6 +80,9 @@ jobs:
       - name: Build Luanti browser runtime and Mineclonia pack
         env:
           MINECLONIA_DIR: ${{ github.workspace }}/mineclonia
+          # libarchive's configure test cannot execute an Emscripten binary.
+          # Emscripten uses a 32-bit wchar_t; seed Autoconf's cross-build cache.
+          ac_cv_sizeof_wchar_t: "4"
         working-directory: luanti-wasm
         run: |
           ./build_all.sh
