@@ -1,11 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#17251d"/>
-  <path d="M88 344 178 192l54 79 47-66 145 139v54H88z" fill="#315c43"/>
-  <path d="m178 192 54 79 27-38-48-70z" fill="#b6d38a"/>
-  <path d="m279 205 145 139H276l-44-73z" fill="#527a52"/>
-  <path d="M88 344h336v54H88z" fill="#8e633e"/>
-  <path d="m198 121 32-18 18 32-32 18z" fill="#d9ba78"/>
-  <path d="m217 143 24 24-96 96-24-24z" fill="#e7d8b5"/>
-  <path d="m112 239 24-24 24 24-24 24z" fill="#d9ba78"/>
-  <path d="M88 398h336v26H88z" fill="#d5b57b"/>
+  <defs>
+    <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#294b3c"/><stop offset="1" stop-color="#0c1d17"/></linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#91ad76"/><stop offset="1" stop-color="#436b4b"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f5dfad"/><stop offset="1" stop-color="#bd8c4f"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M42 350 151 205l63 76 81-112 175 181v67H42Z" fill="#263f32"/>
+  <path d="m151 205 63 76 30-42-47-58-46 24Z" fill="#b4ca8e"/>
+  <path d="m295 169 175 181H290l-76-69Z" fill="url(#ridge)"/>
+  <path d="M42 350h428v70H42Z" fill="#76543a"/>
+  <path d="M42 350h428v18H42Z" fill="#d0ad72"/>
+  <path d="m188 354 150-209" fill="none" stroke="#d2a76a" stroke-width="25" stroke-linecap="round"/>
+  <path d="m168 149 49-37q12-9 24 2l36 34-18 19-35-23-30 30Z" fill="url(#gold)" stroke="#f0d9aa" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m176 166 18 17-24 26-18-17Z" fill="#f2e3bd"/>
+  <path d="M74 420h364" stroke="#f2d59b" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>
 </svg>

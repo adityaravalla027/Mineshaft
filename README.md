@@ -4,7 +4,7 @@ Version 0.6.24 — a new original monsoon-frontier title scene, a cohesive field
 
 ## 0.6.24 — frontier visual identity and HUD refinement
 
-- Added original, self-contained SVG landscape artwork for the title screen; no third-party image or font request is required.
+- Added original, self-contained SVG landscape artwork for the title screen and a refreshed pickaxe/mountain launcher mark shared by web and Android builds; no third-party image or font request is required.
 - Rebuilt the title screen, hotbar, survival meters, inventory, pause panel and touch-control styling as one cohesive field-interface system.
 - Preserved existing gameplay DOM IDs, HUD module contracts and gameplay JavaScript. The update is presentation-layer only.
 - Added the new landscape to the offline app-shell cache and versioned the service worker so installed clients refresh the visual assets.

@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#12241c",
-  "theme_color": "#17251d",
+  "background_color": "#10221c",
+  "theme_color": "#10221c",
   "categories": ["games", "entertainment"],
   "icons": [
     { "src": "./icons/mineshaft.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }

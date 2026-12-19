@@ -318,3 +318,18 @@ test('0.6.24 frontier artwork and interface are wired into the responsive offlin
   assert.ok(serviceWorker.includes('`${BASE_PATH}art/`'));
   assert.ok(html.includes('<title>Mineshaft — Living Worlds</title>'));
 });
+
+
+test('web and Android launcher identity stays synchronized across source assets and manifests', () => {
+  const sourceIcon = fs.readFileSync(path.join(projectRoot, 'assets/icon-only.svg'), 'utf8');
+  const webIcon = fs.readFileSync(path.join(projectRoot, 'public/icons/mineshaft.svg'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public/manifest.webmanifest'), 'utf8'));
+  const capacitor = JSON.parse(fs.readFileSync(path.join(projectRoot, 'capacitor.config.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf8');
+  assert.equal(webIcon, sourceIcon, 'PWA icon must match the Android source icon');
+  assert.equal(manifest.theme_color, '#10221c');
+  assert.equal(manifest.background_color, '#10221c');
+  assert.equal(capacitor.backgroundColor, '#10221c');
+  assert.ok(html.includes('content="#10221c"'), 'browser theme color must match the app shell');
+  assert.ok(sourceIcon.includes('viewBox="0 0 512 512"'));
+});
