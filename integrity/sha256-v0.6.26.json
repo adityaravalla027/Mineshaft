@@ -147,12 +147,12 @@
     },
     {
       "path": "tests/gameplay-systems.test.js",
-      "sha256": "cd47e0a39fb40a790f19d242b7f47fde956dca20b65c4586506a1386691bda46",
-      "bytes": 4838
+      "sha256": "62d8f464545f547e2dc4b697d596e354a385f840232f22a61f32d21c36cf499c",
+      "bytes": 4972
     },
     {
       "path": "tests/texture-atlas-asset.test.js",
-      "sha256": "a03ea2ea8a0ddfb13b214df52be2f313f053672c2cc6db277868ab610ac1c7db",
+      "sha256": "217306ff3189a35dbff3b664a5cc1d9abd292c2f61e58bf997d8c6be800f128c",
       "bytes": 4347
     },
     {
