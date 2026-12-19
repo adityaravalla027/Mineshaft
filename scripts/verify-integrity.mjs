@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 
-const manifestPath = new URL('../integrity/sha256-v0.6.25.json', import.meta.url);
+const manifestPath = new URL('../integrity/sha256-v0.6.26.json', import.meta.url);
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const root = resolve(new URL('..', import.meta.url).pathname);
 const failures = [];
