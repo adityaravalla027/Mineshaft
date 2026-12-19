@@ -1,11 +1,10 @@
 /* Mineshaft offline app shell. Gameplay state remains in the browser's local save store. */
-const APP_VERSION = '0.6.25';
-const CACHE_NAME = `maati-app-shell-${APP_VERSION}`;
+const APP_VERSION = '0.6.26';
+const CACHE_NAME = `mineshaft-app-shell-${APP_VERSION}`;
 const APP_SHELL = [
   './',
   './manifest.webmanifest',
-  './icons/maati-192.png',
-  './icons/maati-512.png',
+  './icons/mineshaft.svg',
   './textures/mineshaft-atlas.svg',
   './textures/items.svg',
   './textures/texture-pack.json',
@@ -36,7 +35,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('maati-app-shell-') && key !== CACHE_NAME)
+      .filter(key => (key.startsWith('mineshaft-app-shell-') || key.startsWith('maati-app-shell-')) && key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
