@@ -6,8 +6,7 @@ const BASE_PATH = scopePath.endsWith('/') ? scopePath : `${scopePath}/`;
 const APP_SHELL = [
   BASE_PATH,
   `${BASE_PATH}manifest.webmanifest`,
-  `${BASE_PATH}icons/maati-192.png`,
-  `${BASE_PATH}icons/maati-512.png`,
+  `${BASE_PATH}icons/mineshaft.svg`,
 ];
 
 self.addEventListener('install', event => {
