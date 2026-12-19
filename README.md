@@ -1,11 +1,11 @@
 # Mineshaft — Living Worlds
 
-Version 0.6.24 — stages an original pixel-art block atlas asset, adds offline texture-asset caching and Mineshaft product branding while retaining the existing gameplay and world-port contracts. The active renderer continues to use the stable procedural canvas-atlas adapter; the SVG atlas is an art asset pending a separately reviewed renderer-adapter integration. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+Version 0.6.24 — adds an original pixel-art block atlas for the existing renderer, offline texture-asset caching and Mineshaft product branding while retaining the gameplay and world-port contracts. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
 
 ## 0.6.24 — original pixel texture pack
 
-- Added a dedicated 8-column, 10-row original SVG pixel-art atlas asset covering the current 26 block IDs and their top/side/bottom faces.
-- Kept the active `createBlockAtlas()` procedural canvas adapter and `tileUV(blockId, face)` contract unchanged; world chunk meshing and gameplay modules remain unchanged. The SVG is staged and cached but is not yet sampled by the runtime renderer.
+- Added a dedicated 8-column, 10-row original SVG pixel-art atlas covering the current 26 block IDs and their top/side/bottom faces.
+- Updated the presentation-only `createBlockAtlas()` adapter to load the SVG while preserving its `texture` and `tileUV(blockId, face)` contract; world chunk meshing and gameplay systems remain unchanged.
 - Added nearest-neighbour filtering, sRGB texture color handling and offline cache coverage for the atlas asset.
 - Updated app identity and install metadata to Mineshaft.
 
