@@ -1,11 +1,11 @@
 # Mineshaft — Living Worlds
 
-Version 0.6.24 — introduces an original pixel-art block texture atlas, offline texture caching and Mineshaft product branding while retaining the existing gameplay and world-port contracts. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
+Version 0.6.24 — stages an original pixel-art block atlas asset, adds offline texture-asset caching and Mineshaft product branding while retaining the existing gameplay and world-port contracts. The active renderer continues to use the stable procedural canvas-atlas adapter; the SVG atlas is an art asset pending a separately reviewed renderer-adapter integration. Mineshaft is evolving from a voxel sandbox into a full survival-adventure game set in an Indian monsoon frontier.
 
 ## 0.6.24 — original pixel texture pack
 
-- Replaced the color-noise canvas atlas with a dedicated 8-column, 10-row original pixel-art atlas covering the current 26 block IDs and their top/side/bottom faces.
-- Kept the `createBlockAtlas()` return shape and `tileUV(blockId, face)` contract stable; world chunk meshing and gameplay modules remain unchanged.
+- Added a dedicated 8-column, 10-row original SVG pixel-art atlas asset covering the current 26 block IDs and their top/side/bottom faces.
+- Kept the active `createBlockAtlas()` procedural canvas adapter and `tileUV(blockId, face)` contract unchanged; world chunk meshing and gameplay modules remain unchanged. The SVG is staged and cached but is not yet sampled by the runtime renderer.
 - Added nearest-neighbour filtering, sRGB texture color handling and offline cache coverage for the atlas asset.
 - Updated app identity and install metadata to Mineshaft.
 
@@ -86,6 +86,10 @@ npm run preview
 Desktop: WASD move, mouse look, Space jump, Shift sprint, left click mine/attack, right click place, E inventory, Q talk, R attack nearby animals, F eat.
 
 Touch: left movement pad, drag right side to look, and on-screen jump/mine/place/talk/eat controls.
+
+## Reference-game integration status
+
+The Blockcraft reference is a feature specification, not a second game runtime. Existing Mineshaft modules already implement terrain, mining, placement, crafting, survival, day/night, local persistence, villagers, livestock and basic night-creature pursuit. Do not duplicate these systems with a standalone per-block-mesh scene. The next major work is deeper creature state machines and combat, authored exploration/progression, dungeons and server-authoritative multiplayer. Multiplayer is not currently implemented. A browser client must use secure same-origin `wss:` on HTTPS, and a server must validate movement, block edits, inventory and combat; never trust client-authored world state.
 
 ## Known limitations
 
