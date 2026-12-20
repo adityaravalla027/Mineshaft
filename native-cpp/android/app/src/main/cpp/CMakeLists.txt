@@ -17,6 +17,8 @@ add_library(mineshaft_android SHARED
     "${NATIVE_ROOT}/src/generation/seed.cpp"
     "${NATIVE_ROOT}/src/generation/terrain_generator.cpp"
     "${NATIVE_ROOT}/src/game/game_runtime.cpp"
+    "${NATIVE_ROOT}/src/world/subchunk.cpp"
+    "${NATIVE_ROOT}/src/world/chunk_column.cpp"
 )
 target_include_directories(mineshaft_android PRIVATE "${NATIVE_ROOT}/include")
 target_compile_options(mineshaft_android PRIVATE
