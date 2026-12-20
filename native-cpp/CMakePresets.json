@@ -1,0 +1,107 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "dev-offline",
+      "displayName": "Developer build (offline, C++ core only)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev-offline",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "MINESHAFT_BUILD_TESTS": "ON",
+        "MINESHAFT_FETCH_CATCH2": "OFF",
+        "MINESHAFT_ENABLE_VULKAN": "OFF"
+      }
+    },
+    {
+      "name": "sanitized-offline",
+      "displayName": "Debug with ASan and UBSan",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/sanitized-offline",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "MINESHAFT_BUILD_TESTS": "ON",
+        "MINESHAFT_FETCH_CATCH2": "OFF",
+        "MINESHAFT_ENABLE_VULKAN": "OFF",
+        "MINESHAFT_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "release-native",
+      "displayName": "Optimized native core",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release-native",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MINESHAFT_BUILD_TESTS": "ON",
+        "MINESHAFT_FETCH_CATCH2": "OFF",
+        "MINESHAFT_ENABLE_VULKAN": "OFF"
+      }
+    },
+    {
+      "name": "ci-catch2",
+      "displayName": "CI build with Catch2 v3",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/ci-catch2",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MINESHAFT_BUILD_TESTS": "ON",
+        "MINESHAFT_FETCH_CATCH2": "ON",
+        "MINESHAFT_ENABLE_VULKAN": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "dev-offline",
+      "configurePreset": "dev-offline"
+    },
+    {
+      "name": "sanitized-offline",
+      "configurePreset": "sanitized-offline"
+    },
+    {
+      "name": "release-native",
+      "configurePreset": "release-native"
+    },
+    {
+      "name": "ci-catch2",
+      "configurePreset": "ci-catch2"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "dev-offline",
+      "configurePreset": "dev-offline",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "sanitized-offline",
+      "configurePreset": "sanitized-offline",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release-native",
+      "configurePreset": "release-native",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ci-catch2",
+      "configurePreset": "ci-catch2",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

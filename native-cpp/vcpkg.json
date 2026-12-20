@@ -1,0 +1,31 @@
+{
+  "name": "mineshaft-native",
+  "version-string": "0.11.0",
+  "dependencies": [
+    "catch2",
+    "concurrentqueue",
+    "enet",
+    "entt",
+    "glfw3",
+    "glm",
+    "glslang",
+    "imgui",
+    "libsodium",
+    "luajit",
+    "lz4",
+    "miniaudio",
+    "nlohmann-json",
+    "simdjson",
+    "sol2",
+    "spirv-cross",
+    "vulkan",
+    "vulkan-memory-allocator",
+    "zstd"
+  ],
+  "overrides": [
+    {
+      "name": "catch2",
+      "version": "3.8.1"
+    }
+  ]
+}

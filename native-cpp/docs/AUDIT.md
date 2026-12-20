@@ -1,0 +1,198 @@
+# Mineshaft Native implementation audit
+
+**Project version:** 0.10.0  
+**Audit date:** 20 December 2026  
+**Repository target:** `adityaravalla027/Mineshaft`  
+**Native branch:** `native-cpp20-vulkan-foundation`  
+**Local source tree:** `/mnt/data/Mineshaft-Native/`  
+**Intended repository path:** `native-cpp/`  
+**Remote synchronization:** branch reserved; local native source has not yet been committed or pushed to that branch.  
+**Release judgement:** native CPU engine foundation plus world-manifest metadata codec; not a playable game and not commercial-ready.
+
+## 1. Scope and separation
+
+The browser Mineshaft application remains untouched. This native C++20 project is a separate codebase and has not replaced, relaunched, redeployed or modified the existing JavaScript/Three.js application. The native branch remains a reserved integration point; no remote synchronization is claimed. No native APK, public release or playable commercial game is claimed.
+
+## 2. Implemented systems
+
+| System | Status | Evidence / boundary |
+|---|---|---|
+| C++20 / CMake 3.28+ / Ninja static core and headless executable | Implemented | `CMakeLists.txt`, `CMakePresets.json`, `src/main.cpp` |
+| Fixed 20 Hz simulation clock | Implemented | `include/mineshaft/core/simulation_clock.hpp`, `src/core/simulation_clock.cpp` |
+| Canonical 16-bit `BlockState` | Implemented | `include/mineshaft/core/types.hpp` |
+| 64-byte aligned palette `SubChunk` handle and pool | Implemented | `include/mineshaft/world/subchunk.hpp`, `src/world/subchunk.cpp` |
+| Uniform / 4-bit / 8-bit / direct-16 palette formats | Implemented | Palette promotion, read/write, compaction and live-state-preserving tests |
+| Padded 18³ neighbour snapshot | Implemented | `ChunkSnapshot18` ABI plus revision-stamped 3×3 neighbourhood builder with face/edge/corner halos and vertical section crossing |
+| 8-byte packed vertex and 64-bit-row greedy mesher | Implemented baseline | `greedy_mesher.hpp/.cpp`; opaque, cutout and translucent output separation |
+| Amanatides–Woo voxel DDA | Implemented | `voxel_raycast.hpp/.cpp`; negative-axis and edge/corner tie tests |
+| 24-byte network packet header ABI | Declared and statically checked | `include/mineshaft/network/packet_header.hpp`; no network stack yet |
+| Camera-relative render-origin rebasing | Implemented CPU primitive | `core/world_origin.hpp/.cpp`; authoritative world data is unchanged |
+| Timeline-retired staging ring allocator | Implemented CPU primitive | `render/staging_ring.hpp/.cpp`; caller supplies mapped memory; no Vulkan submission or flush code |
+| Canonical negative-safe block addressing | Implemented | `world/coordinates.hpp`; int64 X/Z, 24 zero-based vertical sections, checked round trips |
+| Local voxel index encoding/decoding | Implemented | `x + 16*(z + 16*y)`; all 4096 local indices tested |
+| Deterministic generation task seed derivation | Implemented | `generation/seed.hpp/.cpp`; world seed, dimension, chunk X/Z, stage and feature salt; overflow-safe signed ZigZag coordinates |
+| Task-local SplitMix64 stream | Implemented | Fixed reference vector, unbiased bounded rejection sampling and `[0,1)` double generation |
+| 24-section chunk-column ownership | Implemented | `world/chunk_column.hpp/.cpp`; 24 stable `SubChunk` handles and bounded section lookup |
+| Revision-stamped generation progress | Implemented CPU state primitive | 64-bit atomic word: revision bits 8–63, stage bits 0–7; ordered stage IDs 0–10; invalidation rejects stale tickets |
+| Bounded generation worker executor | Implemented generic CPU scheduler | `generation/job_scheduler.hpp/.cpp`; dimension-aware job identity, exact next-stage ticket validation, priority/FIFO dispatch, bounded queued work, cooperative stop tokens, exception state and explicit terminal-record release; terrain/streaming integration remains open |
+| Canonical column-state fingerprint | Implemented | Versioned 64-bit FNV-1a over dimension, signed coordinates and canonical block IDs; independent of palette representation; golden vector tested |
+| Fixed-point climate fields and biome sampler | Implemented bootstrap | `generation/terrain_generator.hpp/.cpp`; six Q1.15 domains, five octaves, version-1 golden vector, eight deterministic prototype biomes |
+| Base terrain and surface generation | Implemented bootstrap | Base stone fill, biome top/filler layers, sea-level water fill; advances Biomes→Noise→Surface on a single-writer column; golden whole-column hash tested |
+| Revision-stamped neighbourhood snapshot capture | Implemented CPU primitive | `world/neighborhood_snapshot.hpp/.cpp`; 9 column pointers, 216 section revisions, non-mutating failure paths and stale stamp validation |
+| FastNoise2 graphs, 3D density/caves/aquifers/ores/structures/dimensions | Not implemented | Target architecture only; adapter and full 3D terrain pipeline remain open |
+| Per-section dual-channel reference lighting | Implemented CPU reference | `lighting/reference_lighting.hpp/.cpp`; 4-bit sky/block channels, direct sky, opacity-aware six-neighbour flood fills, no heap allocation, padded snapshot integration |
+| Region and chunk-record codec v2 | Implemented CPU codec | `persistence/region_codec.hpp/.cpp`; v2 writes CRC32C over all 1,024 directory entries, v1 metadata remains readable, header CRC protects the directory checksum, explicit little-endian layout, bounds/overflow/overlap/schema checks and per-record header/payload CRCs; overlap-safe decode |
+| Durable region file store | Implemented local persistence primitive | `persistence/region_file.hpp/.cpp`; bounded image assembly/reads, exclusive per-region writer lock, same-directory temporary files, file sync, atomic replacement, previous-valid `.bak`, complete chunk validation, backup fallback and optional primary repair; fault injection included |
+| World snapshot manifest v1 | Implemented metadata codec only | `persistence/world_manifest.hpp/.cpp`; world UUID/seed/revision, fixed payload descriptors, canonical region-image directory, exact-size validation, CRC32C and non-mutating decode failures; serializers and world commit remain open |
+| Minecraft gameplay parity reference | Specified and version-pinned | `docs/MINECRAFT_GAMEPLAY_PARITY_26.4.1.md`; 100-point weighted domain catalogue and 75–80% / 90–95% acceptance gates; no gameplay parity score claimed until reference scenarios run |
+| Cross-section/chunk lighting, incremental updates and environment runtime | Not implemented | No border transactions, source removal/reseed scheduler, tick budget, day/night, atmosphere or weather runtime |
+| Vulkan 1.3 device/context/swapchain/renderer | Not implemented | SDK headers/libraries and a device are unavailable in this container; no Vulkan backend is claimed |
+| Fluids, redstone, player physics, survival, ECS/AI | Not implemented | Target architecture only |
+| World-level save integration, entity/block-entity persistence and migrations | Not implemented | Region-file primitive exists; world manifest, entity/block-entity serialization, compression and data-fixer runner remain open |
+| Server and multiplayer transport | Not implemented | Packet header ABI only; no network stack, authority validation or replication |
+| Audio, retained UI, modding and production release pipeline | Not implemented | Target architecture only |
+
+## 3. Current coordinate, column and generation contract
+
+- World Y is inclusive `[-64,319]`, exactly 384 blocks or 24 sections.
+- `BlockAddress.section_y` is zero-based `[0,23]`; section 0 starts at -64 and section 23 starts at 304.
+- Horizontal chunk addressing uses mathematical floor division by 16 and non-negative local remainders. X/Z remain signed 64-bit and round-trip at `INT64_MIN` and `INT64_MAX`.
+- Local section indexing is `x + 16*(z + 16*y)` for X/Y/Z local coordinates in `[0,15]`.
+- Each `ChunkColumn` owns 24 `SubChunk` handles. The supplied `SubChunkPool` must outlive the column; the pool is intentionally unsynchronized and requires single-thread ownership or external synchronization.
+- Generation stage IDs are stable `uint8_t` values: Empty=0, StructureStarts=1, StructureRefs=2, Biomes=3, Noise=4, Surface=5, Carvers=6, Features=7, InitializeLight=8, Light=9, Full=10.
+- Generation progress packs a 56-bit non-zero revision in bits 8–63 and completed stage in bits 0–7. A stage advance accepts only the next stage and matching ticket revision. Invalidation increments revision and resets Empty. The class guards progress. `GenerationJobScheduler` supplies bounded task execution and cooperative cancellation, but callers still own single-writer column access and revision-checked immutable result publication.
+
+## 4. Local verification results
+
+Environment: GCC 14.2.0, Clang 17.0.0, CMake 3.31.6, Ninja 1.12.1. Version 0.10.0 is built in clean out-of-tree directories because archived in-tree CMake caches refer to a different extraction path.
+
+| Profile | Build | CTest | Offline named checks |
+|---|---|---|---:|
+| GCC Debug (`dev-offline`) | PASS | PASS | 157/157 |
+| GCC Release (`release-native`) | PASS | PASS | 157/157 |
+| GCC ASan + UBSan (`sanitized-offline`) | PASS | PASS | 157/157; no sanitizer findings reported |
+| Clang Debug (`build/clang`) | PASS | PASS | 157/157 |
+| Headless smoke run | PASS | PASS | Version 0.10.0 banner; voxel storage, one-voxel mesh and one 50 ms simulation step |
+| Catch2 v3.8.1 package suite | All 12 translation units syntax-only PASS with an external macro shim; runtime not executed | BLOCKED | Catch2 package FetchContent is unavailable in this environment |
+| Vulkan SDK/device validation | NOT RUN | NOT RUN | Vulkan headers/libraries and an exposed GPU device are absent |
+| Native GitHub Actions | NOT RUN | NOT RUN | Source tree is not yet synchronized to the reserved remote branch |
+
+All twelve Catch2 source translation units were syntax-checked using a temporary macro shim outside the project. This only verifies C++ syntax and type-checking; it is not represented as an executed Catch2 test run. The normal CI workflow uses actual Catch2 v3.8.1 on a network-enabled runner.
+
+## 5. Additional regression coverage
+
+- Palette transitions 0→4→8→16-bit preserve values; compaction narrows 17 live values to 16, 257 live values to 256, and uniform data back to 0-bit mode.
+- DDA rejects invalid directions and out-of-range hits, handles negative rays on exact voxel boundaries, advances all tied axes on exact corners, and does not hit zero-area corner-only contacts.
+- Greedy meshing removes shared faces, respects all six neighbour halo faces, routes cutout materials separately and does not merge faces with different light values.
+- Origin rebasing respects strict 192-block hysteresis, snaps to a 256-block lattice, subtracts in double precision before float conversion and rejects non-finite or inexact-range positions.
+- Staging ring tests real mapped-address alignment, contiguous wrap, capacity, 512-record bound, monotonic timeline commit order, FIFO retirement, stale token rejection, LIFO cancellation and CPU-view closure after commit.
+- World addressing tests negative coordinates, Y endpoints, invalid Y, all 4096 local indices and signed 64-bit horizontal extremes.
+- Chunk columns test all 24 sections, invalid section lookup, atomic single-winner stage advance, skipped-stage rejection, revision invalidation and complete 11-stage progression.
+- Seed tests verify deterministic task identity, domain separation across every tuple field, INT64_MIN coordinate handling, a known SplitMix64 output, unbiased bounded sampling and `[0,1)` doubles.
+- Terrain tests pin a fixed-point sampling vector, verify signed 64-bit coordinate handling, validate stage order, inspect stone/surface/water output and reject unrepresentable chunk extents.
+- Lighting tests verify transparent direct sky, opaque sky barriers, emission falloff, material attenuation, full-wall blocking, snapshot interior-only updates, nibble validation and randomized agreement with an independent priority-queue oracle.
+- Neighbourhood snapshot tests verify center/face/diagonal halo reads, vertical section transitions, world top/bottom air, absent-neighbour air semantics, neighbour-load invalidation, per-section revision invalidation, wrong-coordinate rejection and non-mutating failure outputs.
+- Region-codec tests verify CRC32C, fixed 32×32 slot addressing, signed 64-bit region coordinates, little-endian metadata and chunk-record round trips, v2 directory checksum rejection, backward reads of v1 metadata, payload generation preservation, record/payload checksum rejection, overlapping decode spans, malformed headers, overlapping extents, overflow and unchanged caller outputs.
+- Region-file tests verify complete region write/read, bounded payload assembly, prior-valid backup creation, pre-commit fault behavior, primary corruption recovery, optional primary repair, duplicate slot rejection, configured size limits and expected identity validation.
+- World-manifest tests verify deterministic little-endian round trips, world identity and seed/revision fields, fixed payload descriptor order, sorted signed region coordinates, header/directory CRC32C, exact input length, region revision bounds, nil-UUID rejection, unsupported raw-length mismatches, excess-count bounds and unchanged caller outputs on failure.
+- Generation-scheduler tests verify configuration/stage validation, bounded pending capacity and slot reclamation, priority/FIFO order, job-ID cancellation, dimension-scoped stale revisions, cooperative running cancellation, safe stop-callback inspection, exception capture, explicit record forgetting and shutdown.
+
+## 6. Known limitations and engineering debt
+
+1. `SubChunkPool` is intentionally unsynchronized; use one pool per worker or serialize pool operations. A `SubChunk` is single-writer.
+2. `SubChunk::compact()` exists and is tested, but compaction scheduling is not yet integrated with column residency or background maintenance.
+3. The generic generation scheduler is implemented, but it is not yet wired to `TerrainGenerator`, chunk streaming or the full stage pipeline. Stage result payloads, immutable snapshots and transactional revision-checked publication remain open.
+4. The current mesher applies packed per-cell AO to all four vertices of a face; corner-specific AO sampling remains future work.
+5. Mesh output still uses standard vectors; move high-volume job output to bounded PMR/job arenas before profiling large residency counts.
+6. Neighbour snapshot capture requires the caller to hold a shared world read lock across source reads and through final mesh publication. `SubChunk` revisions and payloads are not atomic; the stamp is a stale-result guard, not a substitute for synchronization.
+7. `ChunkSnapshotStamp` stores nine non-owning pointers and 216 32-bit section revisions. Column lifetime must extend through stamp validation; 32-bit revision counters should be widened before long-term high-frequency mutation workloads.
+8. DDA currently targets voxel cells; non-cubic selection/collision AABB intersection is a later player-interaction extension.
+9. Camera-relative origin and staging-ring code are CPU primitives. No Vulkan object creation, mapped-buffer flush/invalidate, synchronization barrier, swapchain, device-loss or resize state machine exists.
+10. The fixed-point terrain bootstrap is deterministic integer arithmetic; FastNoise2 graphs and volumetric terrain are not implemented. Cross-platform graph parity and versioned generated-world baselines remain open for the future adapter.
+11. `TerrainGenerator` is a fixed-point value-noise bootstrap, not FastNoise2. It has no 3D density, cave carving, aquifers, ores, structures or dimension transfer.
+12. `generate_noise()` and `apply_surface_rules()` mutate the live chunk under an exclusive single-writer precondition; transactional immutable output publication is still required before concurrent generation jobs are enabled.
+13. The reference lighting solver recomputes one section synchronously; there is no cross-section/chunk propagation, incremental clear-and-reseed, or tick-budgeted worker queue.
+14. Region-file durability is implemented with file sync and atomic same-directory replacement; compression, world-level save transactions, entity/block-entity serializers, data-fixer migrations, disk-full/process-kill/Windows filesystem testing and backup retention/compaction policies remain open.
+15. The generation executor retains terminal metadata until `forget()` and requires cooperative callbacks; it does not guarantee callback termination, terrain result publication or streaming lifetime management.
+16. Catch2 package execution, remote CI and native branch synchronization are pending. No source synchronization to GitHub has been performed.
+17. World manifest v1 describes player/entity/block-entity payloads and region images but does not serialize, store or validate the referenced payload bytes. There is no world-level transaction/commit point, dirty-region epoch scheduler, backup retention policy or migration runner yet.
+
+## 7. Per-change audit record — 0.8.0
+
+This 0.8.0 increment upgrades region metadata writes to format v2 while retaining v1 read compatibility. The v2 header uses its former four reserved bytes for a CRC32C over the full 24,576-byte directory; the header CRC covers the stored directory checksum, so a directory mutation is detected before entries are trusted. Chunk record v1 remains unchanged. Region/chunk decoding remains allocation-free and preserves caller metadata, generation and payload buffers on validation failure; payload restoration uses `memmove` for overlapping spans. New regression checks cover directory corruption, v1 decoding and overlapping source/destination spans. The previous increment added a bounded `std::jthread` generation scheduler with stable priority/FIFO dispatch, dimension-aware stale-revision cancellation, cooperative job stop tokens, exception capture, terminal-state inspection and joined shutdown. Queued cancellation physically removes heap entries, and stop callbacks are invoked outside the scheduler state mutex. The scheduler deliberately does not mutate chunks or publish generation data. It carries forward the revision-stamped 3×3-neighbourhood snapshot builder, the versioned region/chunk codec, and the bounded dual-channel CPU lighting reference: 4-bit sky/block fields, direct vertical sky input, opacity-aware six-neighbour propagation, fixed-size queues with no heap allocation, and padded mesher-snapshot integration. Regression tests cover opaque barriers, emission attenuation, invalid nibble rejection and randomized equality with an independent priority-queue oracle. It also carries forward the fixed-point terrain bootstrap: six independently salted Q1.15 climate fields, five octaves per field, quintic Q16.16 interpolation, an eight-biome threshold classifier, bounded surface-height formula, base stone fill, biome top/filler rules and sea-level water fill. The generator advances Biomes→Noise→Surface using revision-checked tickets and rejects full-chunk signed-coordinate overflow. The increment corrects `ChunkColumn::try_advance()` compare-exchange ordering to valid acquire-release/acquire semantics. Version-1 terrain and column-hash golden vectors plus offline/Catch2 tests protect deterministic outputs. FastNoise2, 3D density and cave/structure systems remain future work.
+
+| Gate | Command / method | Result |
+|---|---|---|
+| GCC Debug | Clean `cmake --build build/dev-offline --target clean`, build and CTest | PASS, 131/131 |
+| GCC Release | Clean `cmake --build build/release-native --target clean`, build and CTest | PASS, 131/131 |
+| GCC ASan/UBSan | Clean `cmake --build build/sanitized-offline --target clean`, build and CTest | PASS, 131/131; no reported findings |
+| Clang Debug | Clean `cmake --build build/clang --target clean`, build and CTest | PASS, 131/131 |
+| Catch2 syntax | Clang C++20 syntax-only compile of all ten Catch2 test translation units with an external temporary shim | PASS; not an actual Catch2 run |
+| Repeatability | 30 consecutive executions of `build/dev-offline/mineshaft_tests` after a clean Debug rebuild | PASS; 131/131 on every run |
+| Headless smoke | `./build/release-native/mineshaft_headless` | PASS |
+| SHA-256 source integrity | `python3 tools/verify_integrity.py integrity/sha256-v0.8.0.json` | PASS after manifest generation |
+| Vulkan/device | Vulkan 1.3 SDK + real GPU | NOT RUN; backend not implemented |
+| Remote branch | GitHub source synchronization | NOT DONE; reserved branch only |
+
+**Release decision: NOT RELEASE-READY.** The 0.8.0 deliverable is a verified CPU engine foundation with deterministic terrain bootstrap, seam-aware snapshot capture, a generic bounded generation scheduler and a metadata/record codec, not a playable voxel game. Every subsequent source, test, configuration, workflow, asset or documentation change must be followed by the local build matrix, audit update and SHA-256 manifest regeneration.
+
+
+## 8. Per-change audit record — 0.9.0
+
+This increment adds `RegionFileStore`. Writes validate unique 0–1023 slots and per-file/per-chunk caps, rebuild all directory offsets and CRC32Cs from input spans, serialize a complete immutable image, write it to an exclusive same-directory temporary file, sync it, preserve a previous primary only when the full image is valid and matches the target region identity, then atomically replace the primary. POSIX writes call `fsync` on the file and parent directory; Windows writes use `FlushFileBuffers` and `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`. A non-blocking per-region OS lock prevents concurrent writer interleaving. The store also enforces monotonic saved revisions against both validated primary and backup copies: stale writes are rejected, exact same-revision retries are idempotent, same-revision content conflicts are rejected, and an identical retry restores a missing/corrupt primary when the backup is the newest valid copy. Reads validate the primary metadata and every chunk record before publishing a `LoadedRegion`; on failure they try the `.bak` image. Optional repair reacquires the writer lock and rechecks for a concurrent newer primary before restoring the backup. Deterministic fault hooks and offline tests cover the pre-commit failure path, backup recovery and repair. The Minecraft compatibility audit is pinned to Java Edition 26.4.1 with a 100-point weighted catalogue; the actual parity score remains unrated because no complete native playable gameplay loop exists.
+
+| Gate | Command / method | Result |
+|---|---|---|
+| GCC Debug | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.9-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug` + build + CTest | PASS, 143/143 |
+| GCC Release | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.9-release -G Ninja -DCMAKE_BUILD_TYPE=Release` + build + CTest | PASS, 143/143 |
+| GCC ASan/UBSan | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.9-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_ENABLE_SANITIZERS=ON` + build + CTest | PASS, 143/143; no findings reported |
+| Clang Debug | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.9-clang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++` + build + CTest | PASS, 143/143 |
+| Catch2 v3 | Clang C++20 syntax-only compile of all 11 translation units with temporary macro shim | PASS syntax only; actual Catch2 runtime NOT RUN |
+| SHA-256 | `python3 tools/verify_integrity.py integrity/sha256-v0.9.0.json` | PASS, 84/84 files |
+| Windows filesystem | Native Windows build, atomic-replace and recovery tests | NOT RUN |
+| Fault crash / disk full | Process-kill and full-volume tests on target filesystems | NOT RUN |
+| Vulkan/device | Vulkan renderer and real GPU | NOT RUN; backend not implemented |
+| Remote branch | GitHub native source sync | NOT DONE |
+
+**Release decision: NOT RELEASE-READY.** Durable region persistence is one subsystem only. World-level serializers, gameplay, Vulkan rendering, full world generation, cross-chunk lighting, AI, networking, audio/UI and device validation remain major gaps. No 75–95% gameplay parity claim is made.
+
+
+## 9. Per-change audit record — 0.10.0
+
+This increment adds the allocation-free world snapshot manifest v1 codec as M7.2a. The 64-byte `MWLD` header stores the non-zero world UUID, seed, snapshot revision, generator version, world schema and fixed directory shape. Its directory contains three fixed 32-byte payload descriptors (Player, Entities, BlockEntities) followed by up to 16,384 40-byte region-image descriptors in strict `(dimension, region_z, region_x)` order. The format is explicit little-endian; stored/raw payload lengths must match in v1; empty optional payload descriptors use zero lengths and checksum; region revisions cannot exceed the enclosing snapshot revision. CRC32C covers the full directory and the header checksum protects the stored directory checksum. Decode requires exact canonical length and validates all output-capacity and descriptor constraints before publishing the manifest, region list or count. The codec is an index only: payload serializers, files, save scheduler, dirty-region epochs and the world-level atomic commit/recovery transaction are not implemented.
+
+| Gate | Command / method | Result |
+|---|---|---|
+| GCC Debug | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.10-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug` + build + direct offline test runner | PASS, 157/157 |
+| GCC Release | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.10-release -G Ninja -DCMAKE_BUILD_TYPE=Release` + build + direct offline test runner | PASS, 157/157 |
+| GCC ASan/UBSan | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.10-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_ENABLE_SANITIZERS=ON` + build + direct offline test runner | PASS, 157/157; no findings reported |
+| Clang Debug | `cmake -S . -B /mnt/data/Mineshaft-Native-build-v0.10-clang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++` + build + direct offline test runner | PASS, 157/157 |
+| Headless smoke | `/mnt/data/Mineshaft-Native-build-v0.10-debug/mineshaft_headless` | PASS, version 0.10.0 banner |
+| Catch2 v3.8.1 | All 12 translation units syntax-only PASS with an external macro shim; Catch2 runtime not executed | BLOCKED | Package fetch unavailable in this environment |
+| Vulkan/device | Vulkan backend and real GPU validation | NOT RUN; backend not implemented |
+| Windows filesystem / crash / disk-full | Native Windows, process-kill and full-volume fault testing | NOT RUN |
+| SHA-256 manifest | `python3 tools/verify_integrity.py integrity/sha256-v0.10.0.json` | PASS, 88/88 release-critical files |
+| GitHub native branch | Push/PR to reserved `native-cpp20-vulkan-foundation` branch | NOT DONE |
+
+**Release decision: NOT RELEASE-READY.** M7.2a supplies a validated world manifest format, not a complete world snapshot save/load system. Player/entity/block-entity serializers, payload storage, save scheduling, world commit transactions, migrations, gameplay, Vulkan rendering, multiplayer and production release validation remain open.
+
+
+## 10. Per-change audit record — 0.11.0 (native Android client prototype)
+
+This increment adds a renderer-neutral native `GameRuntime` on top of the existing deterministic terrain sampler and an Android `NativeActivity` application using EGL/OpenGL ES 3.0. The first client generates a biome-coloured terrain mesh from the native Q1.15 terrain sampler, supports first-person movement/look/jump with touch input, and persists world seed plus player pose in an internal app file protected by CRC32C and temporary-file replacement. The APK is intended to contain native C++/GLES libraries and no WebView or browser assets.
+
+| Gate | Command / method | Result |
+|---|---|---|
+| GCC Debug | Clean out-of-tree build + CTest | PASS, 162/162 |
+| GCC Release | Clean out-of-tree build + CTest | PASS, 162/162 |
+| GCC ASan/UBSan | Separate build + CTest + direct runner | PASS, 162/162; no ASan/UBSan findings reported |
+| Clang Debug | Clean out-of-tree build + CTest | PASS, 162/162 |
+| Headless smoke | `mineshaft_headless` | PASS, 0.11.0 banner |
+| Android NDK/Gradle | `assembleDebug` with NDK 27.2.12479018, CMake 3.31.6, AGP 8.9.2 | PENDING; Android SDK/NDK are not installed in the current container |
+| Android emulator | Install/launch NativeActivity and inspect GLES startup log | PENDING |
+| Physical device | Touch, save/restore, thermal and frame-time soak | NOT RUN |
+| Vulkan/device validation | Vulkan backend | NOT RUN; no Vulkan renderer is implemented |
+| Full gameplay parity | Version-pinned compatibility scenarios | NOT COMPLETE; no parity percentage claimed |
+| SHA-256 | `python3 tools/verify_integrity.py integrity/sha256-v0.11.0.json` | PASS, 100/100 files |
+
+**Release decision: NOT RELEASE-READY.** 0.11.0 is a native Android playable prototype milestone, not completion of the whole game. Voxel mining/placement, swept collision, world editing persistence, caves/structures, incremental cross-chunk lighting, player survival/inventory/crafting, entities/AI, networking, audio, complete UI, Vulkan renderer and production device certification remain open.

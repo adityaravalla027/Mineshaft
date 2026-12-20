@@ -1,0 +1,292 @@
+{
+  "version": "0.4.0",
+  "algorithm": "SHA-256",
+  "description": "Mineshaft Native 0.4.0 release-critical source, tests, build configuration, CI templates and documentation. Build outputs are excluded; historical manifests are retained separately.",
+  "files": [
+    {
+      "path": ".clang-format",
+      "bytes": 268,
+      "sha256": "099d126e98a726fa13041e0f671837f9fbe65161898fce6abd6f13912297fc99"
+    },
+    {
+      "path": ".editorconfig",
+      "bytes": 227,
+      "sha256": "133d7112ba9019ee9001ce6c2145efacd2394c33b122a69bfc7b350eaa8be73b"
+    },
+    {
+      "path": ".github/workflows/native-ci.yml",
+      "bytes": 1531,
+      "sha256": "1428069e3ab36b333c1214b4aaedaa7320e271cd61cd655b2d21925a12d0d199"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 144,
+      "sha256": "23d256615b31b12aeaaa354bb2107fbb6a2c752805b009937ad2fe5befdd6507"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 4213,
+      "sha256": "e984fea791821951e1b12b79e74258b3e757a4b8f2c0a73473c81c0f834f8aff"
+    },
+    {
+      "path": "CMakePresets.json",
+      "bytes": 2618,
+      "sha256": "6fe4b317484540922e5e34c4e40f23ee5feaefcb3c56f683b1470d27f6bcd4ea"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5199,
+      "sha256": "1629f468fe62be7fd0bf44094452b91670f9ca2186ac6e38dd1e0dcf1c233d93"
+    },
+    {
+      "path": "assets/README.md",
+      "bytes": 393,
+      "sha256": "1a380157163ae0f8a7d3ea22af2644cca2c0048761ffa48696e2d15a07a42058"
+    },
+    {
+      "path": "ci/native-ci.yml",
+      "bytes": 1531,
+      "sha256": "1428069e3ab36b333c1214b4aaedaa7320e271cd61cd655b2d21925a12d0d199"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 39016,
+      "sha256": "867f7ea54b8752dea6f4db794e10804bc1e54f8886b93700a3c7b0c63d10540a"
+    },
+    {
+      "path": "docs/AUDIT.md",
+      "bytes": 12178,
+      "sha256": "cfabe07bca2aad85d3796f4f4f7c4a561805d0c783a03b89b615097e7907ea82"
+    },
+    {
+      "path": "docs/BUDGETS.md",
+      "bytes": 5654,
+      "sha256": "0813bedead1a9ab766d4de31e8a995a77fa6c78aa1811c7bae8bfca99d26f42d"
+    },
+    {
+      "path": "docs/DATA_LAYOUTS.md",
+      "bytes": 10019,
+      "sha256": "073a9bdda1c22f3148b1987ba8a27e7b03712b1c0d905e9873dfc16bf717bb56"
+    },
+    {
+      "path": "docs/DEPENDENCIES.md",
+      "bytes": 2923,
+      "sha256": "63340da140ecfd69db71f55c5dd51108aa9bf3ca0335c2ab448564e95ecdffd8"
+    },
+    {
+      "path": "docs/FAILURE_MODES.md",
+      "bytes": 3918,
+      "sha256": "5f3a08e8d77e484c374e24e18fd7f87c028f6743aa43c25cf33fae66de93739c"
+    },
+    {
+      "path": "docs/MILESTONE_1_CONTRACT.md",
+      "bytes": 4850,
+      "sha256": "cfd60e857c74c233152e9efe65a4b0593059d5cfdd95149fe95dd0890694408b"
+    },
+    {
+      "path": "docs/MILESTONE_2_1_WORLD_FOUNDATION.md",
+      "bytes": 5296,
+      "sha256": "b951cb845550a61efc75da6e62671a5e84fa6878d0935729e988aa4b41ca2e33"
+    },
+    {
+      "path": "docs/MILESTONE_2_2_CHUNK_COLUMN.md",
+      "bytes": 6120,
+      "sha256": "0beefa5e40d760379d69e00aad7ae8f4ac222ce4ad10125e3878ebeddd49d505"
+    },
+    {
+      "path": "docs/MILESTONE_2_FOUNDATION.md",
+      "bytes": 6121,
+      "sha256": "77a3c5e369267ab34a7f731af4f4e64843296c740ec3d2f0b7c9d5393dec5822"
+    },
+    {
+      "path": "docs/PROMPT_MILESTONE_1.md",
+      "bytes": 5792,
+      "sha256": "b30019b86a68ecda1585cb46c9f3879ab0ac037e8a8eb5402c1583def2024899"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "bytes": 3326,
+      "sha256": "e457b24d89d1aee2efd353f42c0915934a449b4ef1f743746210d12fbe7e172c"
+    },
+    {
+      "path": "include/mineshaft/core/simulation_clock.hpp",
+      "bytes": 2611,
+      "sha256": "40f9494527dc702d33fd715d63561a80621d8775bf050a8fd091fd1c1771f2a9"
+    },
+    {
+      "path": "include/mineshaft/core/types.hpp",
+      "bytes": 863,
+      "sha256": "4ec9e483c9fcc18dfcad7067296f2e198accfa8421081d3c831a0b6a504c5d6d"
+    },
+    {
+      "path": "include/mineshaft/core/world_origin.hpp",
+      "bytes": 1150,
+      "sha256": "8d824fbf3b6d45f6d32d3dca66bc079dc8dc21c9cd8a3e6ad46d7356d86f56a9"
+    },
+    {
+      "path": "include/mineshaft/generation/seed.hpp",
+      "bytes": 1935,
+      "sha256": "4b429765ad05e522054972e28c01175c812ca661c17851a2a69c9ccb215c0b5c"
+    },
+    {
+      "path": "include/mineshaft/items/README.md",
+      "bytes": 435,
+      "sha256": "9c2ee85e35cc4204dc7d45367b4bab918ef252ff2c30c35d0394e11dd93c4bfb"
+    },
+    {
+      "path": "include/mineshaft/jobs/README.md",
+      "bytes": 469,
+      "sha256": "fb89199a627af35807df38a1d22a0e6872876061896ae410569dcc012acb6c3e"
+    },
+    {
+      "path": "include/mineshaft/memory/README.md",
+      "bytes": 466,
+      "sha256": "f364f124293b27c91d4eec2c92f248f4b2a38b06a2cdccb265722f49352ebd0b"
+    },
+    {
+      "path": "include/mineshaft/network/packet_header.hpp",
+      "bytes": 1569,
+      "sha256": "e0c095b3a34e850611a5ebdfc2ebe5d9afde1fb23dd8646bff2e231fd49c07bd"
+    },
+    {
+      "path": "include/mineshaft/platform/README.md",
+      "bytes": 337,
+      "sha256": "8f39247fe40e2ac478cd2c09f35f9760e20e3336c2a69332cdf7db5042e8c035"
+    },
+    {
+      "path": "include/mineshaft/render/staging_ring.hpp",
+      "bytes": 3054,
+      "sha256": "7462c5b016250925b8f8daaaa9e153a2d1412ae09832059ba4849abf5f17f529"
+    },
+    {
+      "path": "include/mineshaft/world/chunk_column.hpp",
+      "bytes": 3549,
+      "sha256": "4c8f9633f021439180a4c5b98830f8cbaec5afe63be805613e77abf58ce854a9"
+    },
+    {
+      "path": "include/mineshaft/world/coordinates.hpp",
+      "bytes": 5406,
+      "sha256": "d75b7beb5094e5ca7429f94f6775050c98062db261d21ad1b98520fd4c62a6dc"
+    },
+    {
+      "path": "include/mineshaft/world/greedy_mesher.hpp",
+      "bytes": 5573,
+      "sha256": "df3b4c08d74f666341d0438d8aec0e571f55eaae7618e253d2889834d9d6fc5c"
+    },
+    {
+      "path": "include/mineshaft/world/stable_hash.hpp",
+      "bytes": 602,
+      "sha256": "941603ca71cbd2c97e30c4092536649cbb0837d0f3b87612467d90bd53d59bd0"
+    },
+    {
+      "path": "include/mineshaft/world/subchunk.hpp",
+      "bytes": 4205,
+      "sha256": "cc6efb10dd2d92db2adbb4c9a8810489a3d355f63a9d18027dd9c8e1a88ee42e"
+    },
+    {
+      "path": "include/mineshaft/world/voxel_raycast.hpp",
+      "bytes": 965,
+      "sha256": "1f14318027d97c08026ce6c26127e6be0c9b7c0a03d44638b80e5f139ed47f31"
+    },
+    {
+      "path": "shaders/README.md",
+      "bytes": 416,
+      "sha256": "7516c6d0756bbf8c393013c6b8e918703ae3f1b90ad6fb7df7138a853196e9c4"
+    },
+    {
+      "path": "src/core/simulation_clock.cpp",
+      "bytes": 213,
+      "sha256": "993863e5dd431da5a2701a9e1737077a7907a32f69fb5a3dd42f83074eef0290"
+    },
+    {
+      "path": "src/core/world_origin.cpp",
+      "bytes": 3351,
+      "sha256": "6bf9888acb1cb0d2ca416d7195ace90e9bfdd13a8f6b280fcb1775c2db8b1480"
+    },
+    {
+      "path": "src/generation/seed.cpp",
+      "bytes": 1500,
+      "sha256": "044dbfb78d480c1e730d54821c3b5e8c10e4bea5b6522e875c99a3351fcc1940"
+    },
+    {
+      "path": "src/main.cpp",
+      "bytes": 1317,
+      "sha256": "cdc7b9fc87babbf587eed8920dd646b3490c574a7d9ba7d81dc526552763a54b"
+    },
+    {
+      "path": "src/render/staging_ring.cpp",
+      "bytes": 6561,
+      "sha256": "bde030566fb9b990877b04f9cf0d5b999623ade70f8e9ceac1a6db85f51bed6b"
+    },
+    {
+      "path": "src/world/chunk_column.cpp",
+      "bytes": 2645,
+      "sha256": "876824e6e8ba639a40584c80a8e0d6372318fd57c9c3d4b81cbf0a6fad96f1c4"
+    },
+    {
+      "path": "src/world/greedy_mesher.cpp",
+      "bytes": 8299,
+      "sha256": "1d272a255d68b62d0fc37613c653cf969dd33b5f9c7e55a4c2787b0a20ce76e3"
+    },
+    {
+      "path": "src/world/stable_hash.cpp",
+      "bytes": 2826,
+      "sha256": "5433d2214145c5c4acc10c0e7ca5d6c96634b3d0c1ff6d228f2830f8cc1da207"
+    },
+    {
+      "path": "src/world/subchunk.cpp",
+      "bytes": 11980,
+      "sha256": "256568abc8a5de00e541a1408f4e336a3acb461691838c0c255567e5e8d3bb9e"
+    },
+    {
+      "path": "src/world/voxel_raycast.cpp",
+      "bytes": 4554,
+      "sha256": "d4f680008a85b59052761e393dfce38f4bf3fd2c50ab858967bb81abc2c8f3c5"
+    },
+    {
+      "path": "tests/test_chunk_column_catch2.cpp",
+      "bytes": 3990,
+      "sha256": "f7723dde5f1a5c20546d3e4769490084d9a70b666c4280a935cd174fadd7e677"
+    },
+    {
+      "path": "tests/test_milestone1_catch2.cpp",
+      "bytes": 7657,
+      "sha256": "92045fd0b93740eddd36eb247906024390f293c7d4d1e9beeeab90a23f0dc33c"
+    },
+    {
+      "path": "tests/test_native_offline.cpp",
+      "bytes": 30885,
+      "sha256": "4f501286fda10262e1bf0b44f8e2e37c48af9d0eac5b1bca0b6ac3ae41a2a696"
+    },
+    {
+      "path": "tests/test_render_foundation_catch2.cpp",
+      "bytes": 6016,
+      "sha256": "f6017b2d181d4bf49500944bd17f701a9dc6b2362fd21d14d52d229ba4fa33b9"
+    },
+    {
+      "path": "tests/test_world_foundation_catch2.cpp",
+      "bytes": 4756,
+      "sha256": "c409dcd4ea33b3627d8d8baf7362d9d605d5557bcc19b4f3c421f64a49fb6a77"
+    },
+    {
+      "path": "tests/test_world_hash_catch2.cpp",
+      "bytes": 1827,
+      "sha256": "362d19dda66cf479b577e0d0f9aa5a9c39ecd44d374045fc39dfd0ca14cc9fdb"
+    },
+    {
+      "path": "tools/verify_integrity.py",
+      "bytes": 3165,
+      "sha256": "b52e1d092f375a719139e20bd9335fae8fe514abf150ce2c2ef3bb76f4eb02a6"
+    },
+    {
+      "path": "vcpkg-configuration.json",
+      "bytes": 180,
+      "sha256": "f26736194c23e2e9bdc7565ddcdfae50301502bd7f4c93db3253b9b8a666ebf5"
+    },
+    {
+      "path": "vcpkg.json",
+      "bytes": 466,
+      "sha256": "b4d563d61018675ddbd5168ccc785152ed8a65d7ded8e89adcd932750876ea33"
+    }
+  ]
+}
