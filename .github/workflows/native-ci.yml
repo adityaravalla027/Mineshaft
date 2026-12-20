@@ -28,7 +28,13 @@ jobs:
       run:
         working-directory: native-cpp
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'

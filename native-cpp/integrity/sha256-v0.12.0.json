@@ -17,13 +17,13 @@
     },
     {
       "path": ".github/workflows/native-android-apk.yml",
-      "bytes": 708,
-      "sha256": "97038b08f07ba4296b97c625a3b1e5eb87773750aab954d23493e635a8a29600"
+      "bytes": 8650,
+      "sha256": "5b7d3db13c5e5874a451671efc1b6bad5d679683d4ab70540f280f97271f6d93"
     },
     {
       "path": ".github/workflows/native-ci.yml",
-      "bytes": 1498,
-      "sha256": "0fc704400935deeae99fc751f5d191f5468b02d3bd46e2fb0f76c4d5a7fd608b"
+      "bytes": 1737,
+      "sha256": "2475124d48c8609946d3b760a8dbdb562901dd9dc801fb9eb1e3c92d65036229"
     },
     {
       "path": ".gitignore",
@@ -92,13 +92,13 @@
     },
     {
       "path": "ci/native-android-apk.yml",
-      "bytes": 7627,
-      "sha256": "7ddbf004b420ef145ad6815f804cc2c3aae5c314321a0ffc3ec5daec646eb0a2"
+      "bytes": 8650,
+      "sha256": "5b7d3db13c5e5874a451671efc1b6bad5d679683d4ab70540f280f97271f6d93"
     },
     {
       "path": "ci/native-ci.yml",
-      "bytes": 1523,
-      "sha256": "b41e04614d527786238e628480166bc938bc3b336c5855c72cd319cbe6b6e279"
+      "bytes": 1737,
+      "sha256": "2475124d48c8609946d3b760a8dbdb562901dd9dc801fb9eb1e3c92d65036229"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -108,7 +108,7 @@
     {
       "path": "docs/AUDIT.md",
       "bytes": 32482,
-      "sha256": "8cfa4c4d2d9e0b44297ff8d590774c83df536e0d66c106ca19698a072bec1645"
+      "sha256": "1c09c0d76cb82c9893d1d45c116aca1e17fff5ba968f35114e9894197a517090"
     },
     {
       "path": "docs/BUDGETS.md",
@@ -344,6 +344,51 @@
       "path": "include/mineshaft/world/voxel_raycast.hpp",
       "bytes": 965,
       "sha256": "1f14318027d97c08026ce6c26127e6be0c9b7c0a03d44638b80e5f139ed47f31"
+    },
+    {
+      "path": "integrity/sha256-v0.1.0.json",
+      "bytes": 6448,
+      "sha256": "bfd6d3cbd06eaea9e21f89e3686c3043fc398593c12626fd460cfa4da5b59193"
+    },
+    {
+      "path": "integrity/sha256-v0.10.0.json",
+      "bytes": 15041,
+      "sha256": "f4378149a4e0e7d2ce1302b7f1c11c73fe6d845c93371d7dd2f8d100b1a085f3"
+    },
+    {
+      "path": "integrity/sha256-v0.11.0.json",
+      "bytes": 16946,
+      "sha256": "998753b956d07b5366cba406381317c0ae322dd12760cae74aa34a6f76353b9e"
+    },
+    {
+      "path": "integrity/sha256-v0.2.0.json",
+      "bytes": 8279,
+      "sha256": "7c96e803dd24b3127dc61ce4f47b74d24c057e1f0f86ed2908574198f5db20c8"
+    },
+    {
+      "path": "integrity/sha256-v0.4.0.json",
+      "bytes": 9503,
+      "sha256": "5b556c7165f7da21fe5d3a34302d4c5d2f1567539dcae2240b6d7d5100f33323"
+    },
+    {
+      "path": "integrity/sha256-v0.5.0.json",
+      "bytes": 11094,
+      "sha256": "42f2870feebfeca9e01d9fb41d8ecb6403eb3171bb251421feaebcdb360dc7ba"
+    },
+    {
+      "path": "integrity/sha256-v0.7.0.json",
+      "bytes": 13205,
+      "sha256": "b727941bbfed949fb7bef99aa6626e51efc525e443d453c7196619efece977d9"
+    },
+    {
+      "path": "integrity/sha256-v0.8.0.json",
+      "bytes": 13377,
+      "sha256": "678c2c15443ad477958b0e76bfe909e120e2314a9b6da391d956ebe8af3b08d3"
+    },
+    {
+      "path": "integrity/sha256-v0.9.0.json",
+      "bytes": 14268,
+      "sha256": "f549661c8d33951a4de0af7529c8a3e099b5644aea4374c25775d95dbec94e84"
     },
     {
       "path": "shaders/README.md",

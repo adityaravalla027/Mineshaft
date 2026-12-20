@@ -1,23 +1,208 @@
-name: Mineshaft Native Android APK (project copy)
+name: Mineshaft Native Android APK
 
 on:
   push:
-    branches: [native-android-0.12.0]
+    branches:
+      - native-android-0.12.0
   pull_request:
-    paths: ['native-cpp/**', '.github/workflows/native-android-apk.yml']
+    paths:
+      - 'native-cpp/**'
+      - '.github/workflows/native-android-apk.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: mineshaft-native-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  host-core:
+  host-regression:
+    name: Host C++ regression (GCC Debug)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
-      - name: Configure host core
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
+      - uses: lukka/get-cmake@latest
+      - name: Configure dependency-free suite
         run: cmake -S native-cpp -B build/native-core -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=OFF
-      - name: Build host core
+      - name: Build native core and tests
         run: cmake --build build/native-core --parallel 2
-      - name: Run host regression suite
+      - name: Run native regression suite
         run: ctest --test-dir build/native-core --output-on-failure
+      - name: Verify release source integrity
+        working-directory: native-cpp
+        run: python3 tools/verify_integrity.py integrity/sha256-v0.12.0.json
+
+  catch2-suite:
+    name: Catch2 v3 runtime suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
+      - uses: lukka/get-cmake@latest
+      - name: Configure Catch2 v3 suite
+        run: cmake -S native-cpp -B build/native-catch2 -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=ON -DMINESHAFT_ENABLE_VULKAN=OFF
+      - name: Build Catch2 test executable
+        run: cmake --build build/native-catch2 --parallel 2
+      - name: Execute Catch2 tests
+        run: ctest --test-dir build/native-catch2 --output-on-failure
+
+  build-apk:
+    name: Build and verify native Android APK
+    runs-on: ubuntu-latest
+    needs: [host-regression, catch2-suite]
+    timeout-minutes: 50
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK, NDK and CMake
+        uses: android-actions/setup-android@v3
+      - name: Install pinned Android packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            'platform-tools' \
+            'platforms;android-35' \
+            'build-tools;35.0.0' \
+            'ndk;27.2.12479018' \
+            'cmake;3.31.6'
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Generate Gradle wrapper
+        working-directory: native-cpp/android
+        run: gradle wrapper --gradle-version 8.11.1 --distribution-type bin
+      - name: Build native Android debug APK
+        working-directory: native-cpp/android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Verify APK package, ABIs, signature and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK='native-cpp/android/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$AAPT" dump badging "$APK" | tee /tmp/mineshaft-native-badging.txt
+          grep -F "package: name='com.mineshaft.nativegame.debug'" /tmp/mineshaft-native-badging.txt
+          grep -F "sdkVersion:'26'" /tmp/mineshaft-native-badging.txt
+          unzip -l "$APK" > /tmp/mineshaft-native-apk-files.txt
+          grep -F 'lib/arm64-v8a/libmineshaft_android.so' /tmp/mineshaft-native-apk-files.txt
+          grep -F 'lib/armeabi-v7a/libmineshaft_android.so' /tmp/mineshaft-native-apk-files.txt
+          grep -F 'lib/x86_64/libmineshaft_android.so' /tmp/mineshaft-native-apk-files.txt
+          sha256sum "$APK" > "$APK.sha256"
+          cat "$APK.sha256"
+      - name: Upload native Mineshaft Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineshaft-Native-0.12.0-Android-debug
+          path: |
+            native-cpp/android/app/build/outputs/apk/debug/app-debug.apk
+            native-cpp/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  emulator-smoke:
+    name: Install, exercise and save-restore on Android emulator
+    runs-on: ubuntu-22.04
+    needs: build-apk
+    timeout-minutes: 40
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Mineshaft-Native-0.12.0-Android-debug
+          path: artifacts
+      - name: Run native voxel client on API 35 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
+          script: |
+            set -euo pipefail
+            mkdir -p audit-images
+            adb install artifacts/app-debug.apk
+            adb shell am start -n com.mineshaft.nativegame.debug/android.app.NativeActivity
+            sleep 12
+            adb exec-out screencap -p > audit-images/01-native-voxel-spawn.png
+            adb logcat -d -s MineshaftNative:I MineshaftNative:E > /tmp/mineshaft-native-start.txt
+            cat /tmp/mineshaft-native-start.txt
+            grep -F 'Native GLES3 voxel renderer ready' /tmp/mineshaft-native-start.txt
+            adb shell dumpsys activity activities | grep -F 'com.mineshaft.nativegame.debug'
+
+            SIZE="$(adb shell wm size | awk -F ': ' '{print $2}' | tr -d '\r')"
+            WIDTH="${SIZE%x*}"
+            HEIGHT="${SIZE#*x}"
+            test -n "$WIDTH" && test -n "$HEIGHT"
+            X="$((WIDTH*72/100))"
+            Y="$((HEIGHT*54/100))"
+            adb shell input tap "$X" "$Y"
+            sleep 2
+            adb exec-out screencap -p > audit-images/02-after-mining-tap.png
+            adb shell input swipe "$X" "$Y" "$X" "$Y" 850
+            sleep 2
+            adb exec-out screencap -p > audit-images/03-after-placement-hold.png
+            adb shell input tap "$((WIDTH*88/100))" "$((HEIGHT*86/100))"
+            sleep 1
+            adb exec-out screencap -p > audit-images/04-after-jump.png
+
+            sleep 16
+            adb shell run-as com.mineshaft.nativegame.debug test -s files/mineshaft-native.save
+            adb shell run-as com.mineshaft.nativegame.debug cat files/mineshaft-native.save | grep -F 'MINESHAFT_NATIVE_SAVE 2'
+            adb shell am force-stop com.mineshaft.nativegame.debug
+            adb shell am start -n com.mineshaft.nativegame.debug/android.app.NativeActivity
+            sleep 5
+            adb exec-out screencap -p > audit-images/05-save-restore.png
+            adb logcat -d -s MineshaftNative:I MineshaftNative:E > /tmp/mineshaft-native-restore.txt
+            cat /tmp/mineshaft-native-restore.txt
+            grep -F 'Native GLES3 voxel renderer ready' /tmp/mineshaft-native-restore.txt
+            adb shell run-as com.mineshaft.nativegame.debug cat files/mineshaft-native.save | grep -F 'MINESHAFT_NATIVE_SAVE 2'
+            adb shell dumpsys activity activities | grep -F 'com.mineshaft.nativegame.debug'
+      - name: Upload native gameplay audit screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineshaft-Native-0.12.0-Gameplay-Audit
+          path: audit-images/*.png
+          if-no-files-found: warn
+          retention-days: 30

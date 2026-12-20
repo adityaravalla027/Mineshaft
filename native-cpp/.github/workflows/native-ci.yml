@@ -3,9 +3,13 @@ name: Mineshaft Native C++ CI
 on:
   push:
     branches: [native-android-0.12.0]
-    paths: ['native-cpp/**', '.github/workflows/native-ci.yml']
+    paths:
+      - 'native-cpp/**'
+      - '.github/workflows/native-ci.yml'
   pull_request:
-    paths: ['native-cpp/**', '.github/workflows/native-ci.yml']
+    paths:
+      - 'native-cpp/**'
+      - '.github/workflows/native-ci.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +28,13 @@ jobs:
       run:
         working-directory: native-cpp
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.12.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -39,7 +49,7 @@ jobs:
             echo "CXX=g++" >> "$GITHUB_ENV"
           fi
       - name: Configure
-        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=OFF -DMINESHAFT_ENABLE_VULKAN=OFF
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=ON -DMINESHAFT_ENABLE_VULKAN=OFF
       - name: Build
         run: cmake --build build/ci --parallel 2
       - name: Test
