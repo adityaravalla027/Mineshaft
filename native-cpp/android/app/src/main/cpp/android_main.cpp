@@ -468,7 +468,7 @@ extern "C" void android_main(android_app* app) {
     while (true) {
         int events = 0;
         android_poll_source* source = nullptr;
-        while (ALooper_pollAll(engine.display == EGL_NO_DISPLAY ? -1 : 0, nullptr, &events,
+        while (ALooper_pollOnce(engine.display == EGL_NO_DISPLAY ? -1 : 0, nullptr, &events,
                                reinterpret_cast<void**>(&source)) >= 0) {
             if (source != nullptr) source->process(app, source);
             if (app->destroyRequested != 0) break;
