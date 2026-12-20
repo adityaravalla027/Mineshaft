@@ -2,14 +2,14 @@
 
 This is a separate Android-native C++ application. It does not package the browser app or use a WebView. Android `NativeActivity` drives the C++20 runtime, EGL and OpenGL ES 3.0 renderer.
 
-## Current playable slice (0.12.0)
+## Current playable slice (0.13.0)
 
 - Native Android `NativeActivity`, C++20 and OpenGL ES 3.0.
 - Deterministic 5×5 chunk-column generation using the native climate/biome/surface pipeline.
 - Inner 3×3 render window meshed through 18³ padded neighbour snapshots and the CPU greedy mesher.
 - First-person camera, touch movement (left half), camera look (right half), and jump (short tap in lower-right).
-- Short tap on the right half mines the targeted block; long press places a dirt block on the entered face, subject to a player-overlap check.
-- CRC32C-protected local save with version-1 backward reads and version-2 player/world-seed/block-edit payload; bounded to 8,192 edits and replaced through a same-directory temporary file.
+- Short tap on the right half mines the targeted block into inventory; long press places the selected hotbar item on the entered face, subject to a player-overlap check. Tap the nine-slot bottom hotbar strip to change the selected item.
+- CRC32C-protected local save version 3 stores player/world seed, up to 8,192 block edits, nine inventory stacks and selected slot. Version-1 and version-2 saves remain readable. Writes use a same-directory temporary file and atomic replacement.
 - Native GLES shaders and geometry; no HTML, JavaScript, browser or WebView runtime is included.
 
 ## Build
@@ -26,4 +26,4 @@ APK output: `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub Acti
 
 ## Known scope boundary
 
-This is a playable native voxel vertical slice, not completion of the full commercial game. The generated/rendered world is a fixed 5×5/3×3 window; automatic camera-centred chunk streaming/recycling is not implemented. Movement still uses conservative heightfield step collision rather than swept collision against edited voxel shapes. Water is currently rendered in the opaque pass. 3D caves/aquifers/ores/structures, block drops, inventory/crafting/survival, cross-chunk incremental lighting, entities/AI, networking, audio, complete HUD/menu/accessibility, Vulkan rendering, browser-save migration and physical-device performance certification remain open. The world manifest codec remains metadata only and is not yet the complete multi-file world-save transaction.
+This is a playable native voxel vertical slice, not completion of the full commercial game. The generated/rendered world is a fixed 5×5/3×3 window; automatic camera-centred chunk streaming/recycling is not implemented. Movement still uses conservative heightfield step collision rather than swept collision against edited voxel shapes. Water is currently rendered in the opaque pass. 3D caves/aquifers/ores/structures, block drops, crafting/full survival, cross-chunk incremental lighting, entities/AI, networking, audio, complete HUD/menu/accessibility, Vulkan rendering, browser-save migration and physical-device performance certification remain open. The world manifest codec remains metadata only and is not yet the complete multi-file world-save transaction.

@@ -59,21 +59,25 @@ TEST_CASE("Fixed-point terrain sampling is deterministic and has a pinned versio
     CHECK(first.fields.temperature == second.fields.temperature);
     CHECK(first.fields.humidity == second.fields.humidity);
     CHECK(first.fields.weirdness == second.fields.weirdness);
-    CHECK((first.biome != other.biome)
-          || (first.fields.continentalness != other.fields.continentalness)
-          || (first.fields.weirdness != other.fields.weirdness));
-    CHECK((first.surface_y >= kWorldMinY) && (first.surface_y <= kWorldMaxY));
+    const bool dimension_changes_sample = first.biome != other.biome ||
+        first.fields.continentalness != other.fields.continentalness ||
+        first.fields.weirdness != other.fields.weirdness;
+    const bool first_sample_in_world = first.surface_y >= kWorldMinY && first.surface_y <= kWorldMaxY;
+    CHECK(dimension_changes_sample);
+    CHECK(first_sample_in_world);
 }
 
 TEST_CASE("Terrain sampler handles signed 64-bit world coordinates", "[worldgen][coordinates]") {
     const TerrainGenerator generator{1234U};
     const auto minimum = generator.sample(INT64_MIN, INT64_MIN);
     const auto maximum = generator.sample(INT64_MAX, INT64_MAX);
-    CHECK((minimum.surface_y >= kWorldMinY) && (minimum.surface_y <= kWorldMaxY));
-    CHECK((maximum.surface_y >= kWorldMinY) && (maximum.surface_y <= kWorldMaxY));
-    CHECK(minimum.fields.continentalness != maximum.fields.continentalness
-          || minimum.fields.weirdness != maximum.fields.weirdness
-          || minimum.surface_y != maximum.surface_y);
+    const bool minimum_in_world = minimum.surface_y >= kWorldMinY && minimum.surface_y <= kWorldMaxY;
+    const bool maximum_in_world = maximum.surface_y >= kWorldMinY && maximum.surface_y <= kWorldMaxY;
+    const bool endpoints_differ = minimum.fields.continentalness != maximum.fields.continentalness ||
+        minimum.fields.weirdness != maximum.fields.weirdness || minimum.surface_y != maximum.surface_y;
+    CHECK(minimum_in_world);
+    CHECK(maximum_in_world);
+    CHECK(endpoints_differ);
 }
 
 TEST_CASE("Noise and surface stages write a deterministic chunk column", "[worldgen][column]") {

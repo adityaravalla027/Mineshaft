@@ -1,17 +1,17 @@
 # Mineshaft Native implementation audit
 
-**Project version:** 0.12.0 (current)  
+**Project version:** 0.13.0 (current)  
 **Audit date:** 20 December 2026  
 **Repository target:** `adityaravalla027/Mineshaft`  
-**Native branch:** `native-android-0.12.0` (release candidate branch)  
+**Native branch:** `native-android-0.13.0` (development / validation branch)  
 **Local source tree:** `/mnt/data/Mineshaft-Native/`  
 **Intended repository path:** `native-cpp/`  
-**Remote synchronization:** v0.12.0 source synchronization and CI are in progress; the GitHub Android build for v0.11.0 succeeded, but v0.12.0 remains gated on its own CI and emulator run.  
-**Release judgement:** playable native voxel vertical slice; not a complete game and not commercial-ready.
+**Remote synchronization:** v0.13.0 source and CI branch prepared; full remote source/test validation and the v0.13.0 Android APK/emulator gates are still pending.  
+**Release judgement:** playable native voxel prototype with a nine-slot inventory/hotbar; not a complete game and not release-ready.
 
 ## 1. Scope and separation
 
-The browser Mineshaft application remains untouched. This native C++20 project is a separate codebase and has not replaced, relaunched, redeployed or modified the existing JavaScript/Three.js application. A native v0.11.0 APK was built and package/signature/ABI-verified by CI, but its emulator gameplay audit failed; it is not the v0.12.0 artifact. The v0.12.0 source branch and its own Android CI are the remaining release gates. No complete-game or commercial-ready claim is made.
+The browser Mineshaft application remains untouched. This native C++20 project is a separate codebase and has not replaced, relaunched, redeployed or modified the existing JavaScript/Three.js application. The v0.11.0 APK was built and package/signature/ABI-verified, but its emulator did not boot; it is not a v0.13.0 artifact. The v0.12.0 CI also exposed a truncated remote offline-test source file and Catch2 boolean-expression assertions. Those source and CI issues have been addressed in the v0.13.0 workspace; v0.13.0 remote CI and Android emulator execution remain unverified. No complete-game or commercial-ready claim is made.
 
 ## 2. Implemented systems
 
@@ -45,7 +45,8 @@ The browser Mineshaft application remains untouched. This native C++20 project i
 | Durable region file store | Implemented local persistence primitive | `persistence/region_file.hpp/.cpp`; bounded image assembly/reads, exclusive per-region writer lock, same-directory temporary files, file sync, atomic replacement, previous-valid `.bak`, complete chunk validation, backup fallback and optional primary repair; fault injection included |
 | World snapshot manifest v1 | Implemented metadata codec only | `persistence/world_manifest.hpp/.cpp`; world UUID/seed/revision, fixed payload descriptors, canonical region-image directory, exact-size validation, CRC32C and non-mutating decode failures; serializers and world commit remain open |
 | Bounded voxel-world runtime and Android block editing | Implemented in v0.12.0 | `game/voxel_world.hpp/.cpp`; 5×5 generated columns, inner 3×3 greedy-meshed window, DDA mining/placement and bounded edit restore. Fixed window; no streaming. |
-| Android NativeActivity GLES voxel client | Implemented vertical slice in v0.12.0 | `android/app/src/main/cpp/android_main.cpp`; native voxel mesh, touch controls and CRC32C world edit save/restore. Physical-device validation remains open. |
+| Android NativeActivity GLES voxel client | Implemented vertical slice in v0.12.0; hotbar extended in v0.13.0 | `android/app/src/main/cpp/android_main.cpp`; native voxel mesh, touch controls, short-tap mining, long-press placement, nine-slot touch hotbar and CRC32C save v3. Physical-device validation remains open. |
+| Nine-slot item inventory and hotbar | Implemented in v0.13.0 | `game/inventory.hpp/.cpp`; 64-item stack cap, atomic add/remove, slot selection, selected-slot consumption, validated restore and stable block/item ID mapping; Catch2 and offline checks. |
 | Minecraft gameplay parity reference | Specified and version-pinned | `docs/MINECRAFT_GAMEPLAY_PARITY_26.4.1.md`; 100-point weighted domain catalogue and 75–80% / 90–95% acceptance gates; no gameplay parity score claimed until reference scenarios run |
 | Cross-section/chunk lighting, incremental updates and environment runtime | Not implemented | No border transactions, source removal/reseed scheduler, tick budget, day/night, atmosphere or weather runtime |
 | Vulkan 1.3 device/context/swapchain/renderer | Not implemented | SDK headers/libraries and a device are unavailable in this container; no Vulkan backend is claimed |
@@ -66,18 +67,18 @@ The browser Mineshaft application remains untouched. This native C++20 project i
 
 ## 4. Local verification results
 
-Environment: GCC 14.2.0, Clang 17.0.0, CMake 3.31.6, Ninja 1.12.1. The current 0.12.0 source is built in clean out-of-tree directories.
+Environment: GCC 14.2.0, Clang 17.0.0, CMake 3.31.6, Ninja 1.12.1. The 0.13.0 source increment was rebuilt in separate out-of-tree GCC Debug, GCC Release, GCC ASan/UBSan and Clang Debug directories.
 
 | Profile | Build | CTest | Offline named checks |
 |---|---|---|---:|
-| GCC Debug (v0.12.0 out-of-tree) | PASS | PASS | 169/169 |
-| GCC Release (v0.12.0 out-of-tree) | PASS | PASS | 169/169 |
-| GCC ASan + UBSan (`sanitized-offline`) | PASS | PASS | 157/157; no sanitizer findings reported |
-| Clang Debug (`build/clang`) | PASS | PASS | 157/157 |
-| Headless smoke run | PASS | PASS | Version 0.12.0 banner |
+| GCC Debug (v0.13.0 out-of-tree) | PASS | PASS | 177/177 |
+| GCC Release (v0.13.0 out-of-tree) | PASS | PASS | 177/177 |
+| GCC ASan + UBSan (v0.13.0 out-of-tree) | PASS | PASS | 177/177; no sanitizer findings reported |
+| Clang Debug (v0.13.0 out-of-tree) | PASS | PASS | 177/177 |
+| Headless smoke run | PASS | PASS | Version 0.13.0 banner |
 | Catch2 v3.8.1 package suite | All 12 translation units syntax-only PASS with an external macro shim; runtime not executed | BLOCKED | Catch2 package FetchContent is unavailable in this environment |
 | Vulkan SDK/device validation | NOT RUN | NOT RUN | Vulkan headers/libraries and an exposed GPU device are absent |
-| Android NDK/Gradle CI v0.11.0 | PASS | PASS | NativeActivity APK assembled, APK signature/package/native ARM libraries verified; v0.12.0 run pending |
+| Android NDK/Gradle CI v0.11.0 | PASS | PASS | Old NativeActivity APK assembled and signature/package/ARM libraries verified; emulator did not boot. Not a v0.13.0 artifact. |
 
 All twelve Catch2 source translation units were syntax-checked using a temporary macro shim outside the project. This only verifies C++ syntax and type-checking; it is not represented as an executed Catch2 test run. The normal CI workflow uses actual Catch2 v3.8.1 on a network-enabled runner.
 
@@ -200,23 +201,21 @@ This increment adds a renderer-neutral native `GameRuntime` on top of the existi
 **Release decision: NOT RELEASE-READY.** 0.11.0 is a native Android playable prototype milestone, not completion of the whole game. Voxel mining/placement, swept collision, world editing persistence, caves/structures, incremental cross-chunk lighting, player survival/inventory/crafting, entities/AI, networking, audio, complete UI, Vulkan renderer and production device certification remain open.
 
 
-## 11. Per-change audit record — 0.12.0 (native voxel-world client)
+## 11. Per-change audit record — 0.13.0 (inventory and hotbar)
 
-This increment replaces the 0.11.0 heightfield-only Android scene with a bounded native voxel-world scene. `VoxelWorld` deterministically generates 25 chunk columns, retains a full halo around the inner 3×3 render window, captures immutable padded neighbourhood snapshots, and uses the existing binary greedy mesher to produce renderer-neutral vertices. The Android NativeActivity now displays this block geometry with GLES 3.0 and routes touch actions through the existing Amanatides–Woo DDA: short tap mines, long press places dirt next to the hit face, and a coarse player-volume guard blocks placement inside the player. Successful edits rebuild/reupload the bounded mesh. Save format v2 persists player pose plus at most 8,192 block edits, protected by CRC32C and same-directory temporary-file replacement; v1 pose-only saves remain readable.
-
-| Gate | Command / method | Result |
+| Item | Result | Evidence / boundary |
 |---|---|---|
-| GCC Debug | Clean out-of-tree configure/build/CTest | PASS, 169/169 |
-| GCC Release | Clean out-of-tree configure/build/CTest | PASS, 169/169 |
-| GCC ASan/UBSan | Clean out-of-tree configure/build/CTest | PASS, 169/169; no findings reported |
-| Clang Debug | Clean out-of-tree configure/build/CTest | PASS, 169/169 |
-| Voxel generation and mesh | Offline runner + Catch2 test source | PASS in offline suite; Catch2 runtime awaits network CI |
-| DDA target/edit restore | Offline regression checks | PASS |
-| Android NDK/Gradle v0.12.0 | GitHub Actions on the v0.12.0 commit | PENDING |
-| Android emulator gameplay/save-restore | API 35 emulator | PENDING |
-| Physical device | Touch, thermal, frame-time and multi-session save soak | NOT RUN |
-| Automatic streaming / swept voxel collision / water alpha | Architecture and code audit | NOT IMPLEMENTED |
-| Vulkan / gameplay parity | Real device + weighted scenarios | NOT IMPLEMENTED / NOT SCORED |
-| SHA-256 | `integrity/sha256-v0.12.0.json` | PASS, 105/105 files |
+| Inventory model | PASS locally | Nine slots, stable initial block/item IDs, stack limit 64, atomic add/remove, validated restore, selected slot. |
+| Native mining/placement integration | Implemented locally | Mining only removes a supported block when the item can be collected; placement consumes the selected item only after a valid world edit and refunds on failure. |
+| Save compatibility | Implemented locally; Android runtime test pending | Save v3 adds inventory slots and selected hotbar slot under CRC32C; readers accept v1/v2/v3. Writes use temporary file then rename; fsync/directory durability is not yet certified. |
+| Hotbar HUD/touch | Implemented locally | Nine visual slots, selected highlight, item swatches, stack gauges and touch selection. Native emulator rendering still needs CI validation. |
+| GCC Debug / Release | PASS | 177/177 checks each. |
+| GCC ASan/UBSan | PASS | 177/177 checks; no sanitizer findings reported. |
+| Clang Debug | PASS | 177/177 checks. |
+| Catch2 v3 | PENDING REMOTE CI | The 0.12 remote failure came from Catch2 boolean-expression macros and is corrected in the 0.13 workspace. |
+| Android APK build / package verification | PENDING REMOTE CI | No v0.13.0 APK has been built or downloaded yet. |
+| Android emulator smoke / save-restore | PENDING REMOTE CI | v0.11 emulator failed before boot; v0.13 workflow moved to Ubuntu 22.04 and extended boot timeout. |
+| Physical Android device | NOT RUN | Touch, rotation, background/foreground, storage, thermal and frame-time soak remain open. |
+| SHA-256 | PENDING FINAL MANIFEST GENERATION | Regenerate after the final source/docs/workflow edits and verify every file. |
 
-**Release decision: NOT RELEASE-READY.** v0.12.0 is a native voxel vertical slice with working block-edit data paths, not the complete project. The fixed 5×5 generation and 3×3 render window are not yet camera-centred streaming. Player movement does not yet use swept collision against edited voxel geometry. Water currently shares the opaque render pass. Caves, structures, lighting updates, drops, inventory, survival simulation, ECS/AI, multiplayer, audio, full UI, Vulkan and complete world-level multi-file save transactions remain open. The v0.11.0 Android CI result must not be presented as v0.12.0 validation.
+**Release decision: NOT RELEASE-READY.** v0.13.0 adds a working inventory/hotbar data model and local Android integration, but the Android source has not yet passed a v0.13 CI build or emulator test. This milestone still uses a fixed generated/rendered window; it is not a complete survival sandbox. Camera-centred streaming, swept voxel collision, transparent fluids, full terrain features, crafting/survival simulation, ECS/entities/AI, multiplayer, audio, full UI/accessibility, Vulkan, world-level transactional saves, physical-device validation and gameplay-parity scenarios remain open. The old v0.11 APK is not a v0.13 build and must not be distributed as one.

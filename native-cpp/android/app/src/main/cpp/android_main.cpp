@@ -1,4 +1,5 @@
 #include "mineshaft/game/game_runtime.hpp"
+#include "mineshaft/game/inventory.hpp"
 #include "mineshaft/game/voxel_world.hpp"
 
 #include <android/log.h>
@@ -162,6 +163,7 @@ struct SaveState final {
     float yaw{};
     float pitch{};
     std::vector<mineshaft::game::WorldBlockEdit> edits{};
+    mineshaft::game::Inventory inventory{};
 };
 
 std::string save_path(const android_app* app) {
@@ -186,13 +188,13 @@ bool read_save(const android_app* app, SaveState& output) {
     SaveState candidate{};
     if (!(input >> magic >> version >> candidate.seed >> candidate.x >> candidate.y
                 >> candidate.z >> candidate.yaw >> candidate.pitch)) return false;
-    if (magic != "MINESHAFT_NATIVE_SAVE" || (version != 1 && version != 2) ||
+    if (magic != "MINESHAFT_NATIVE_SAVE" || (version < 1 || version > 3) ||
         !std::isfinite(candidate.x) || !std::isfinite(candidate.y) || !std::isfinite(candidate.z) ||
         !std::isfinite(candidate.yaw) || !std::isfinite(candidate.pitch) ||
         std::abs(candidate.x) > 1.0e7 || std::abs(candidate.z) > 1.0e7 ||
         candidate.y < -128.0 || candidate.y > 512.0) return false;
 
-    if (version == 2) {
+    if (version >= 2) {
         std::size_t edit_count = 0U;
         if (!(input >> edit_count) || edit_count > mineshaft::game::VoxelWorld::kMaximumPersistedEdits) return false;
         candidate.edits.reserve(edit_count);
@@ -207,6 +209,19 @@ bool read_save(const android_app* app, SaveState& output) {
             candidate.edits.push_back(edit);
         }
     }
+    if (version == 3) {
+        std::size_t selected_slot = 0U;
+        mineshaft::game::Inventory::SlotArray slots{};
+        if (!(input >> selected_slot)) return false;
+        for (auto& slot : slots) {
+            unsigned int item = 0U;
+            unsigned int count = 0U;
+            if (!(input >> item >> count) || item > 65535U || count > 65535U) return false;
+            slot.item = static_cast<mineshaft::game::ItemId>(item);
+            slot.count = static_cast<std::uint16_t>(count);
+        }
+        if (!candidate.inventory.restore(slots, selected_slot)) return false;
+    }
     input >> std::ws;
     if (!input.eof()) return false;
     output = std::move(candidate);
@@ -214,17 +229,22 @@ bool read_save(const android_app* app, SaveState& output) {
 }
 
 void write_save(const android_app* app, const GameRuntime& game,
-                const mineshaft::game::VoxelWorld& world) {
+                const mineshaft::game::VoxelWorld& world,
+                const mineshaft::game::Inventory& inventory) {
     const auto& p = game.player();
     const auto& edits = world.edits();
     std::ostringstream payload;
     payload.precision(17);
-    payload << "MINESHAFT_NATIVE_SAVE 2 " << game.world_seed() << ' '
+    payload << "MINESHAFT_NATIVE_SAVE 3 " << game.world_seed() << ' '
             << p.x << ' ' << p.y << ' ' << p.z << ' ' << p.yaw << ' ' << p.pitch
             << ' ' << edits.size();
     for (const auto& edit : edits) {
         payload << ' ' << edit.x << ' ' << edit.y << ' ' << edit.z
                 << ' ' << static_cast<unsigned int>(edit.state);
+    }
+    payload << ' ' << inventory.selected_slot();
+    for (const auto& slot : inventory.slots()) {
+        payload << ' ' << static_cast<unsigned int>(slot.item) << ' ' << slot.count;
     }
     const std::string body = payload.str();
     char checksum[16]{};
@@ -249,6 +269,7 @@ struct Touch final {
     bool movement{};
     bool jump_button{};
     bool jump_candidate{};
+    bool hotbar_candidate{};
     bool moved{};
     int id{-1};
     float start_x{};
@@ -267,6 +288,8 @@ struct Engine final {
     GLuint program{};
     GLuint vao{};
     GLuint vbo{};
+    GLuint ui_vao{};
+    GLuint ui_vbo{};
     GLint mvp_location{-1};
     GLsizei vertex_count{};
     int width{1};
@@ -274,6 +297,7 @@ struct Engine final {
     std::vector<TerrainVertex> mesh;
     std::unique_ptr<GameRuntime> game;
     std::unique_ptr<mineshaft::game::VoxelWorld> world;
+    mineshaft::game::Inventory inventory{};
     std::array<Touch, 10> touches{};
     float move_forward{};
     float move_strafe{};
@@ -316,7 +340,12 @@ void apply_block_actions(Engine& e) {
 
     bool changed = false;
     if (mine) {
-        changed = e.world->set_block(hit.x, hit.y, hit.z, 0U);
+        const auto state = e.world->get_block(hit.x, hit.y, hit.z);
+        mineshaft::game::ItemId item = mineshaft::game::ItemId::None;
+        if (mineshaft::game::Inventory::from_block(state, item) && e.inventory.add(item, 1U)) {
+            changed = e.world->set_block(hit.x, hit.y, hit.z, 0U);
+            if (!changed) (void)e.inventory.remove(item, 1U);
+        }
     } else {
         std::int64_t x = hit.x, y = hit.y, z = hit.z;
         switch (hit.entered_face) {
@@ -332,9 +361,13 @@ void apply_block_actions(Engine& e) {
             static_cast<double>(x) < p.x + 0.3 && static_cast<double>(x + 1) > p.x - 0.3 &&
             static_cast<double>(y) < p.y + 1.8 && static_cast<double>(y + 1) > p.y &&
             static_cast<double>(z) < p.z + 0.3 && static_cast<double>(z + 1) > p.z - 0.3;
-        if (!intersects_player && e.world->get_block(x, y, z) == 0U) {
-            changed = e.world->set_block(x, y, z,
-                static_cast<mineshaft::BlockStateId>(mineshaft::generation::TerrainBlockId::Dirt));
+        mineshaft::BlockStateId place_state = 0U;
+        const auto selected_item = e.inventory.selected_stack().item;
+        if (!intersects_player && e.world->get_block(x, y, z) == 0U &&
+            mineshaft::game::Inventory::to_block(selected_item, place_state) &&
+            e.inventory.consume_selected(1U)) {
+            changed = e.world->set_block(x, y, z, place_state);
+            if (!changed) (void)e.inventory.add(selected_item, 1U);
         }
     }
     if (changed) {
@@ -395,6 +428,18 @@ bool create_display(Engine& e) {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
                           reinterpret_cast<void*>(offsetof(TerrainVertex, r)));
     glBindVertexArray(0);
+
+    glGenVertexArrays(1, &e.ui_vao);
+    glGenBuffers(1, &e.ui_vbo);
+    glBindVertexArray(e.ui_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, e.ui_vbo);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
+                          reinterpret_cast<void*>(offsetof(TerrainVertex, x)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
+                          reinterpret_cast<void*>(offsetof(TerrainVertex, r)));
+    glBindVertexArray(0);
     upload_mesh(e);
     LOGI("Native GLES3 voxel renderer ready: %dx%d, %d vertices", e.width, e.height, e.vertex_count);
     return true;
@@ -404,8 +449,10 @@ void destroy_display(Engine& e) {
     if (e.display != EGL_NO_DISPLAY) eglMakeCurrent(e.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     if (e.vbo != 0U) glDeleteBuffers(1, &e.vbo);
     if (e.vao != 0U) glDeleteVertexArrays(1, &e.vao);
+    if (e.ui_vbo != 0U) glDeleteBuffers(1, &e.ui_vbo);
+    if (e.ui_vao != 0U) glDeleteVertexArrays(1, &e.ui_vao);
     if (e.program != 0U) glDeleteProgram(e.program);
-    e.vbo = e.vao = e.program = 0U;
+    e.vbo = e.vao = e.ui_vbo = e.ui_vao = e.program = 0U;
     if (e.display != EGL_NO_DISPLAY && e.context != EGL_NO_CONTEXT) eglDestroyContext(e.display, e.context);
     if (e.display != EGL_NO_DISPLAY && e.surface != EGL_NO_SURFACE) eglDestroySurface(e.display, e.surface);
     if (e.display != EGL_NO_DISPLAY) eglTerminate(e.display);
@@ -432,7 +479,70 @@ void render(Engine& e) {
     glUniformMatrix4fv(e.mvp_location, 1, GL_FALSE, mvp.v.data());
     glBindVertexArray(e.vao);
     glDrawArrays(GL_TRIANGLES, 0, e.vertex_count);
+
+    const auto append_rect = [](std::vector<TerrainVertex>& out, float x0, float y0,
+                                float x1, float y1, const std::array<float, 3>& color) {
+        const TerrainVertex a{x0, y0, 0.0F, color[0], color[1], color[2]};
+        const TerrainVertex b{x1, y0, 0.0F, color[0], color[1], color[2]};
+        const TerrainVertex c{x1, y1, 0.0F, color[0], color[1], color[2]};
+        const TerrainVertex d{x0, y1, 0.0F, color[0], color[1], color[2]};
+        out.insert(out.end(), {a, b, c, a, c, d});
+    };
+    std::vector<TerrainVertex> ui;
+    ui.reserve(180U);
+    // Minimal native hotbar: selected slot border, item swatches, stack gauges and crosshair.
+    constexpr float slot_width = 0.122F;
+    constexpr float slot_gap = 0.022F;
+    constexpr float slot_height = 0.22F;
+    constexpr float total_width = 9.0F * slot_width + 8.0F * slot_gap;
+    constexpr float start_x = -0.5F * total_width;
+    constexpr float bottom = -0.94F;
+    const std::array<std::array<float, 3>, 7> item_colors{{
+        {{0.15F, 0.15F, 0.17F}}, {{0.43F, 0.44F, 0.45F}}, {{0.42F, 0.27F, 0.16F}},
+        {{0.30F, 0.62F, 0.24F}}, {{0.78F, 0.68F, 0.43F}}, {{0.88F, 0.92F, 0.96F}},
+        {{0.66F, 0.57F, 0.39F}},
+    }};
+    for (std::size_t slot_index = 0U; slot_index < e.inventory.slots().size(); ++slot_index) {
+        const float x0 = start_x + static_cast<float>(slot_index) * (slot_width + slot_gap);
+        const float x1 = x0 + slot_width;
+        append_rect(ui, x0, bottom, x1, bottom + slot_height, {0.055F, 0.065F, 0.075F});
+        const bool selected = slot_index == e.inventory.selected_slot();
+        const std::array<float, 3> border = selected
+            ? std::array<float, 3>{1.0F, 0.78F, 0.18F}
+            : std::array<float, 3>{0.36F, 0.40F, 0.45F};
+        constexpr float edge = 0.008F;
+        append_rect(ui, x0, bottom, x1, bottom + edge, border);
+        append_rect(ui, x0, bottom + slot_height - edge, x1, bottom + slot_height, border);
+        append_rect(ui, x0, bottom, x0 + edge, bottom + slot_height, border);
+        append_rect(ui, x1 - edge, bottom, x1, bottom + slot_height, border);
+        const auto& stack = e.inventory.slots()[slot_index];
+        const auto raw_item = static_cast<std::size_t>(stack.item);
+        if (stack.count > 0U && raw_item < item_colors.size()) {
+            const float icon_size = 0.074F;
+            const float icon_x = (x0 + x1 - icon_size) * 0.5F;
+            append_rect(ui, icon_x, bottom + 0.072F, icon_x + icon_size,
+                        bottom + 0.072F + icon_size, item_colors[raw_item]);
+            const float gauge_width = (slot_width - 0.026F) *
+                (static_cast<float>(stack.count) / static_cast<float>(mineshaft::game::Inventory::kMaximumStack));
+            append_rect(ui, x0 + 0.013F, bottom + 0.025F, x0 + 0.013F + gauge_width,
+                        bottom + 0.035F, {0.38F, 0.82F, 0.52F});
+        }
+    }
+    append_rect(ui, -0.012F, -0.018F, 0.012F, 0.018F, {0.97F, 0.97F, 0.92F});
+    append_rect(ui, -0.035F, -0.006F, 0.035F, 0.006F, {0.97F, 0.97F, 0.92F});
+
+    glDisable(GL_DEPTH_TEST);
+    glUniformMatrix4fv(e.mvp_location, 1, GL_FALSE, Mat4{{
+        1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F,
+        0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F}}.v.data());
+    glBindVertexArray(e.ui_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, e.ui_vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(ui.size() * sizeof(TerrainVertex)),
+                 ui.data(), GL_STREAM_DRAW);
+    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(ui.size()));
     glBindVertexArray(0);
+    glEnable(GL_DEPTH_TEST);
+
     if (eglSwapBuffers(e.display, e.surface) != EGL_TRUE) {
         const EGLint err = eglGetError();
         if (err == EGL_CONTEXT_LOST) LOGE("EGL context lost");
@@ -447,14 +557,14 @@ void handle_command(android_app* app, int32_t command) {
         if (app->window != nullptr && e->display == EGL_NO_DISPLAY) create_display(*e);
         break;
     case APP_CMD_TERM_WINDOW:
-        if (e->game) write_save(app, *e->game, *e->world);
+        if (e->game) write_save(app, *e->game, *e->world, e->inventory);
         destroy_display(*e);
         break;
     case APP_CMD_GAINED_FOCUS: e->has_focus = true; break;
     case APP_CMD_LOST_FOCUS: e->has_focus = false; break;
     case APP_CMD_PAUSE:
     case APP_CMD_STOP:
-        if (e->game) write_save(app, *e->game, *e->world);
+        if (e->game) write_save(app, *e->game, *e->world, e->inventory);
         break;
     default: break;
     }
@@ -484,7 +594,9 @@ int32_t handle_input(android_app* app, AInputEvent* event) {
                 touch.start_x = touch.last_x = x; touch.start_y = touch.last_y = y;
                 touch.down_at = std::chrono::steady_clock::now();
                 touch.movement = x < static_cast<float>(e->width) * 0.43F;
-                touch.jump_candidate = !touch.movement && x > static_cast<float>(e->width) * 0.76F && y > static_cast<float>(e->height) * 0.70F;
+                touch.jump_candidate = !touch.movement && x > static_cast<float>(e->width) * 0.78F && y > static_cast<float>(e->height) * 0.70F;
+                touch.hotbar_candidate = !touch.movement && x >= static_cast<float>(e->width) * 0.44F &&
+                    x <= static_cast<float>(e->width) * 0.78F && y > static_cast<float>(e->height) * 0.84F;
                 return 1;
             }
         }
@@ -507,7 +619,7 @@ int32_t handle_input(android_app* app, AInputEvent* event) {
                 const float stick_y = (py - touch->start_y) / 92.0F;
                 e->move_strafe = std::clamp(stick_x, -1.0F, 1.0F);
                 e->move_forward = std::clamp(-stick_y, -1.0F, 1.0F);
-            } else if (!touch->jump_candidate) {
+            } else if (!touch->jump_candidate && !touch->hotbar_candidate) {
                 e->look_yaw -= dx * 0.0045F;
                 e->look_pitch -= dy * 0.0037F;
             }
@@ -525,6 +637,12 @@ int32_t handle_input(android_app* app, AInputEvent* event) {
             if (touch->jump_candidate) {
                 if (short_tap) e->jump_pending = true;
                 else if (!touch->moved) e->place_pending = true;
+            } else if (touch->hotbar_candidate && !touch->moved) {
+                const float start = static_cast<float>(e->width) * 0.44F;
+                const float width = static_cast<float>(e->width) * 0.34F;
+                const float relative = std::clamp((x - start) / width, 0.0F, 0.999F);
+                const auto slot = static_cast<std::size_t>(relative * 9.0F);
+                (void)e->inventory.select(slot);
             } else if (!touch->movement && !touch->moved && x > static_cast<float>(e->width) * 0.50F) {
                 if (short_tap) e->mine_pending = true;
                 else e->place_pending = true;
@@ -555,6 +673,7 @@ extern "C" void android_main(android_app* app) {
         auto& p = engine.game->player_for_restore();
         p.x = saved.x; p.y = saved.y; p.z = saved.z; p.yaw = saved.yaw; p.pitch = saved.pitch;
         p.vertical_velocity = 0.0; p.grounded = true;
+        engine.inventory = saved.inventory;
     }
     engine.world = std::make_unique<mineshaft::game::VoxelWorld>(seed);
     if (!engine.world->generate()) {
@@ -599,12 +718,12 @@ extern "C" void android_main(android_app* app) {
             apply_block_actions(engine);
             render(engine);
             if (now - engine.last_save > std::chrono::seconds(15)) {
-                write_save(app, *engine.game, *engine.world);
+                write_save(app, *engine.game, *engine.world, engine.inventory);
                 engine.last_save = now;
             }
         }
     }
-    if (engine.game) write_save(app, *engine.game, *engine.world);
+    if (engine.game) write_save(app, *engine.game, *engine.world, engine.inventory);
     destroy_display(engine);
     app->userData = nullptr;
 }

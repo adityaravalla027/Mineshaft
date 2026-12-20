@@ -3,7 +3,7 @@ name: Mineshaft Native Android APK
 on:
   push:
     branches:
-      - native-android-0.12.0
+      - native-android-0.13.0
   pull_request:
     paths:
       - 'native-cpp/**'
@@ -29,7 +29,7 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: native-android-0.12.0
+          ref: native-android-0.13.0
       - uses: lukka/get-cmake@latest
       - name: Configure dependency-free suite
         run: cmake -S native-cpp -B build/native-core -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=OFF
@@ -39,7 +39,7 @@ jobs:
         run: ctest --test-dir build/native-core --output-on-failure
       - name: Verify release source integrity
         working-directory: native-cpp
-        run: python3 tools/verify_integrity.py integrity/sha256-v0.12.0.json
+        run: python3 tools/verify_integrity.py integrity/sha256-v0.13.0.json
 
   catch2-suite:
     name: Catch2 v3 runtime suite
@@ -52,7 +52,7 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: native-android-0.12.0
+          ref: native-android-0.13.0
       - uses: lukka/get-cmake@latest
       - name: Configure Catch2 v3 suite
         run: cmake -S native-cpp -B build/native-catch2 -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=ON -DMINESHAFT_ENABLE_VULKAN=OFF
@@ -73,7 +73,7 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: native-android-0.12.0
+          ref: native-android-0.13.0
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -123,7 +123,7 @@ jobs:
       - name: Upload native Mineshaft Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mineshaft-Native-0.12.0-Android-debug
+          name: Mineshaft-Native-0.13.0-Android-debug
           path: |
             native-cpp/android/app/build/outputs/apk/debug/app-debug.apk
             native-cpp/android/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -142,11 +142,11 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: native-android-0.12.0
+          ref: native-android-0.13.0
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
-          name: Mineshaft-Native-0.12.0-Android-debug
+          name: Mineshaft-Native-0.13.0-Android-debug
           path: artifacts
       - name: Run native voxel client on API 35 emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -202,7 +202,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Mineshaft-Native-0.12.0-Gameplay-Audit
+          name: Mineshaft-Native-0.13.0-Gameplay-Audit
           path: audit-images/*.png
           if-no-files-found: warn
           retention-days: 30

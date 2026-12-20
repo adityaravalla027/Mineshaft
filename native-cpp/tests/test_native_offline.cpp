@@ -8,6 +8,7 @@
 #include "mineshaft/persistence/world_manifest.hpp"
 #include "mineshaft/generation/terrain_generator.hpp"
 #include "mineshaft/game/game_runtime.hpp"
+#include "mineshaft/game/inventory.hpp"
 #include "mineshaft/game/voxel_world.hpp"
 #include "mineshaft/render/staging_ring.hpp"
 #include "mineshaft/network/packet_header.hpp"
@@ -117,6 +118,39 @@ int main() {
           "native runtime emits a finite biome-coloured triangle terrain mesh");
     check(game_a.world_seed() == 0x123456789ABCDEF0ULL,
           "native runtime retains the persistent world seed");
+
+    game::Inventory inventory{};
+    check(inventory.selected_slot() == 1U && inventory.selected_stack().item == game::ItemId::Dirt
+          && inventory.selected_stack().count == 64U,
+          "sandbox inventory starts with a deterministic nine-slot hotbar and selected dirt stack");
+    check(inventory.add(game::ItemId::Stone, 40U) && inventory.count(game::ItemId::Stone) == 72U,
+          "inventory merges newly mined blocks into existing stacks before using empty slots");
+    check(inventory.remove(game::ItemId::Stone, 65U) && inventory.count(game::ItemId::Stone) == 7U,
+          "inventory removal spans multiple stacks without underflow");
+    const auto inventory_before_full_add = inventory.slots();
+    const bool rejected_partial_add = !inventory.add(game::ItemId::Dirt, 500U);
+    check(rejected_partial_add && inventory.slots() == inventory_before_full_add,
+          "inventory rejects over-capacity additions atomically without partially mutating slots");
+    check(inventory.consume_selected() && inventory.selected_stack().count == 63U
+          && inventory.select(8U) && !inventory.select(9U),
+          "selected hotbar stack consumes one item and slot selection is bounds checked");
+    game::Inventory restored_inventory{};
+    check(restored_inventory.restore(inventory.slots(), inventory.selected_slot())
+          && restored_inventory.slots() == inventory.slots()
+          && restored_inventory.selected_slot() == inventory.selected_slot(),
+          "inventory snapshot restores exact slot contents and selected hotbar slot");
+    auto invalid_inventory = inventory.slots();
+    invalid_inventory[0] = {game::ItemId::Stone, 65U};
+    check(!restored_inventory.restore(invalid_inventory, 0U)
+          && restored_inventory.slots() == inventory.slots(),
+          "inventory rejects corrupt overstack snapshots without changing live state");
+    BlockStateId mapped_block = 0U;
+    game::ItemId mapped_item = game::ItemId::None;
+    check(game::Inventory::to_block(game::ItemId::Sandstone, mapped_block)
+          && mapped_block == 6U && game::Inventory::from_block(6U, mapped_item)
+          && mapped_item == game::ItemId::Sandstone
+          && !game::Inventory::from_block(7U, mapped_item),
+          "inventory item and solid-block mapping is stable and excludes non-item water");
 
     game::VoxelWorld voxel_world{0x123456789ABCDEF0ULL};
     const bool voxel_world_generated = voxel_world.generate();
@@ -998,3 +1032,682 @@ int main() {
             kRegionSchemaFlagsV1};
     }
     std::array<std::byte, kRegionMetadataBytes> codec_metadata_bytes{};
+    const auto encoded_metadata_error = encode_region_metadata(codec_region_metadata, codec_metadata_bytes);
+    check(codec_record_encoded && encoded_record_bytes == encoded_record.size()
+          && encoded_metadata_error == RegionCodecError::None
+          && std::to_integer<std::uint8_t>(codec_metadata_bytes[4U]) == kRegionFormatVersion,
+          "region metadata v2 and a version-1 raw chunk record encode into fixed-size buffers");
+
+    RegionMetadata codec_decoded_metadata{};
+    const std::uint64_t codec_complete_region_bytes = kRegionMetadataBytes + encoded_record.size();
+    const auto decoded_metadata_error = decode_region_metadata(codec_metadata_bytes,
+        codec_complete_region_bytes, codec_decoded_metadata);
+    check(decoded_metadata_error == RegionCodecError::None
+          && codec_decoded_metadata.identity.region_x == std::numeric_limits<std::int64_t>::min()
+          && codec_decoded_metadata.identity.region_z == std::numeric_limits<std::int64_t>::max()
+          && codec_decoded_metadata.identity.dimension == 7U
+          && codec_decoded_metadata.identity.saved_revision == 0x1122334455667788ULL
+          && codec_decoded_metadata.entries[*saved_slot].offset == kRegionMetadataBytes,
+          "region header round-trips signed 64-bit region coordinates and directory metadata");
+
+    std::array<std::byte, saved_payload.size()> codec_decoded_payload{};
+    codec_decoded_payload.fill(std::byte{0xA5});
+    std::uint32_t codec_decoded_generation = 0U;
+    const auto codec_record_decode_error = decode_chunk_record(encoded_record,
+        codec_decoded_metadata.entries[*saved_slot], codec_decoded_payload, codec_decoded_generation);
+    check(codec_record_decode_error == RegionCodecError::None && codec_decoded_generation == 0x12345678U
+          && codec_decoded_payload == saved_payload,
+          "chunk record validates header and payload CRC32C before restoring bytes");
+
+    auto codec_overlapping_record = encoded_record;
+    const auto codec_overlap_error = decode_chunk_record(
+        codec_overlapping_record, codec_decoded_metadata.entries[*saved_slot],
+        std::span<std::byte>{codec_overlapping_record}.subspan(kChunkRecordHeaderBytes - 2U,
+            saved_payload.size()), codec_decoded_generation);
+    check(codec_overlap_error == RegionCodecError::None
+          && std::equal(saved_payload.begin(), saved_payload.end(),
+              codec_overlapping_record.begin() + static_cast<std::ptrdiff_t>(kChunkRecordHeaderBytes - 2U)),
+          "chunk record decode safely supports overlapping source and destination spans");
+
+    auto codec_bad_record = encoded_record;
+    codec_bad_record.back() ^= std::byte{0x01};
+    codec_decoded_payload.fill(std::byte{0xA5});
+    codec_decoded_generation = 55U;
+    const auto codec_bad_payload_error = decode_chunk_record(codec_bad_record,
+        codec_decoded_metadata.entries[*saved_slot], codec_decoded_payload, codec_decoded_generation);
+    check(codec_bad_payload_error == RegionCodecError::BadPayloadChecksum
+          && codec_decoded_payload.front() == std::byte{0xA5} && codec_decoded_generation == 55U,
+          "corrupt chunk payload is rejected without modifying caller output");
+
+    auto codec_bad_header_crc = codec_metadata_bytes;
+    codec_bad_header_crc[56U] ^= std::byte{0x01};
+    RegionMetadata codec_preserved_metadata{};
+    codec_preserved_metadata.identity.saved_revision = 123U;
+    const auto codec_bad_header_crc_error = decode_region_metadata(codec_bad_header_crc,
+        codec_complete_region_bytes, codec_preserved_metadata);
+    check(codec_bad_header_crc_error == RegionCodecError::BadHeaderChecksum
+          && codec_preserved_metadata.identity.saved_revision == 123U,
+          "region header checksum failure preserves the prior metadata object");
+    auto codec_bad_directory_crc_field = codec_metadata_bytes;
+    codec_bad_directory_crc_field[kRegionDirectoryChecksumOffset] ^= std::byte{0x01};
+    check(decode_region_metadata(codec_bad_directory_crc_field, codec_complete_region_bytes,
+              codec_preserved_metadata) == RegionCodecError::BadHeaderChecksum,
+          "region header checksum also protects the stored directory checksum");
+
+    auto codec_bad_magic = codec_metadata_bytes;
+    codec_bad_magic[0U] ^= std::byte{0x01};
+    check(decode_region_metadata(codec_bad_magic, codec_complete_region_bytes, codec_preserved_metadata)
+              == RegionCodecError::BadMagic,
+          "region parser rejects an incorrect file magic");
+    auto codec_bad_version = codec_metadata_bytes;
+    codec_bad_version[4U] = std::byte{0x03};
+    check(decode_region_metadata(codec_bad_version, codec_complete_region_bytes, codec_preserved_metadata)
+              == RegionCodecError::UnsupportedVersion,
+          "region parser rejects unknown format versions");
+    auto codec_directory_corrupt = codec_metadata_bytes;
+    codec_directory_corrupt[kRegionHeaderBytes + static_cast<std::size_t>(*saved_slot)
+        * kRegionDirectoryEntryBytes] ^= std::byte{0x01};
+    check(decode_region_metadata(codec_directory_corrupt, codec_complete_region_bytes, codec_preserved_metadata)
+              == RegionCodecError::BadDirectoryChecksum
+          && codec_preserved_metadata.identity.saved_revision == 123U,
+          "region parser detects directory corruption and preserves caller metadata");
+
+    // Convert a v2 in-memory fixture to the original v1 header layout. The
+    // v1 reserved word is zero and its header checksum covers the full header.
+    auto codec_legacy_v1 = codec_metadata_bytes;
+    codec_legacy_v1[4U] = std::byte{0x01};
+    codec_legacy_v1[5U] = std::byte{0x00};
+    for (std::size_t byte = 56U; byte < 64U; ++byte) codec_legacy_v1[byte] = std::byte{0};
+    const std::uint32_t legacy_header_crc = crc32c(
+        std::span<const std::byte>{codec_legacy_v1}.first(kRegionHeaderBytes));
+    for (unsigned int byte = 0U; byte < 4U; ++byte) {
+        codec_legacy_v1[56U + byte] = static_cast<std::byte>((legacy_header_crc >> (byte * 8U)) & 0xFFU);
+    }
+    RegionMetadata codec_legacy_decoded{};
+    check(decode_region_metadata(codec_legacy_v1, codec_complete_region_bytes, codec_legacy_decoded)
+              == RegionCodecError::None
+          && codec_legacy_decoded.identity.saved_revision == codec_region_metadata.identity.saved_revision,
+          "region parser remains backward-compatible with v1 metadata");
+    auto codec_nonzero_reserved = codec_legacy_v1;
+    codec_nonzero_reserved[60U] = std::byte{0x01};
+    check(decode_region_metadata(codec_nonzero_reserved, codec_complete_region_bytes, codec_preserved_metadata)
+              == RegionCodecError::ReservedBitsNonZero,
+          "legacy v1 parser rejects non-zero reserved header bytes");
+
+    RegionMetadata codec_out_of_bounds_source = codec_region_metadata;
+    codec_out_of_bounds_source.entries[*saved_slot].offset = codec_complete_region_bytes + 100U;
+    std::array<std::byte, kRegionMetadataBytes> codec_out_of_bounds_metadata{};
+    const auto codec_out_of_bounds_encode = encode_region_metadata(
+        codec_out_of_bounds_source, codec_out_of_bounds_metadata);
+    check(codec_out_of_bounds_encode == RegionCodecError::None
+          && decode_region_metadata(codec_out_of_bounds_metadata, codec_complete_region_bytes,
+              codec_preserved_metadata) == RegionCodecError::RecordOutOfBounds,
+          "region parser rejects directory records extending beyond the file size");
+
+    auto codec_overlapping_metadata = codec_region_metadata;
+    const auto codec_second_slot = region_local_index(2U, 2U);
+    codec_overlapping_metadata.entries[*codec_second_slot] = codec_overlapping_metadata.entries[*saved_slot];
+    std::array<std::byte, kRegionMetadataBytes> codec_rejected_metadata_buffer{};
+    check(encode_region_metadata(codec_overlapping_metadata, codec_rejected_metadata_buffer)
+              == RegionCodecError::OverlappingRecords,
+          "region encoder rejects overlapping record extents");
+
+    auto codec_unsupported_entry_metadata = codec_region_metadata;
+    codec_unsupported_entry_metadata.entries[*saved_slot].schema_flags = 2U;
+    check(encode_region_metadata(codec_unsupported_entry_metadata, codec_rejected_metadata_buffer)
+              == RegionCodecError::UnsupportedSchemaOrCompression,
+          "region encoder rejects unsupported compression and schema flags");
+
+    std::array<std::byte, 4> codec_too_small_record{};
+    std::uint32_t codec_preserved_written_bytes = 4321U;
+    check(encode_chunk_record(1U, saved_payload, codec_too_small_record, codec_preserved_written_bytes)
+              == RegionCodecError::OutputTooSmall && codec_preserved_written_bytes == 4321U,
+          "chunk encoder rejects short output and preserves the caller byte count");
+    check(decode_region_metadata(std::span<const std::byte>{codec_metadata_bytes}.first(32U),
+              codec_complete_region_bytes, codec_preserved_metadata) == RegionCodecError::InputTooSmall,
+          "region parser rejects truncated metadata prefixes");
+
+    auto codec_overflow_metadata = codec_region_metadata;
+    codec_overflow_metadata.entries[*saved_slot].offset = std::numeric_limits<std::uint64_t>::max() - 4U;
+    check(encode_region_metadata(codec_overflow_metadata, codec_rejected_metadata_buffer)
+              == RegionCodecError::OffsetOverflow,
+          "region encoder rejects offset arithmetic overflow");
+
+    {
+        using namespace mineshaft::persistence;
+        WorldManifest world_manifest{};
+        for (std::size_t index = 0U; index < world_manifest.world_uuid.size(); ++index) {
+            world_manifest.world_uuid[index] = static_cast<std::byte>(index + 1U);
+        }
+        world_manifest.world_seed = 0xFEDCBA9876543210ULL;
+        world_manifest.snapshot_revision = 9U;
+        world_manifest.generator_version = 3U;
+        world_manifest.schema_major = 2U;
+        world_manifest.schema_minor = 1U;
+        world_manifest.payloads = {{
+            {WorldPayloadKind::Player, 1U, 2U, 128U, 128U, 0x11112222U},
+            {WorldPayloadKind::Entities, 1U, 0U, 4096U, 4096U, 0x33334444U},
+            {WorldPayloadKind::BlockEntities, 1U, 0U, 0U, 0U, 0U}}};
+        const std::array<WorldRegionDescriptor, 3> world_regions{{
+            {0U, -1, std::numeric_limits<std::int64_t>::min(), 7U, 25'000U, 0xAABBCCDDU},
+            {0U, 4, std::numeric_limits<std::int64_t>::min(), 8U, 30'000U, 0x11223344U},
+            {2U, std::numeric_limits<std::int64_t>::max(), 0, 9U, 40'000U, 0x55667788U}}};
+        const std::size_t manifest_bytes = world_manifest_encoded_size(
+            static_cast<std::uint32_t>(world_regions.size()));
+        std::array<std::byte, 300U> encoded_manifest{};
+        encoded_manifest.fill(std::byte{0xCC});
+        const auto manifest_encode_result = encode_world_manifest(
+            world_manifest, world_regions, encoded_manifest);
+        std::array<std::byte, 300U> encoded_manifest_again{};
+        const auto repeat_encode_result = encode_world_manifest(
+            world_manifest, world_regions, encoded_manifest_again);
+        WorldManifest decoded_manifest{};
+        std::array<WorldRegionDescriptor, 3> decoded_regions{};
+        std::uint32_t decoded_region_count = 999U;
+        const auto manifest_decode_result = decode_world_manifest(
+            std::span<const std::byte>{encoded_manifest}.first(manifest_bytes),
+            decoded_manifest, decoded_regions, decoded_region_count);
+        check(manifest_bytes == kWorldManifestHeaderBytes + kWorldManifestFixedDirectoryBytes
+                  + world_regions.size() * kWorldRegionDescriptorBytes
+              && manifest_encode_result == WorldManifestError::None
+              && repeat_encode_result == WorldManifestError::None
+              && std::equal(encoded_manifest.begin(), encoded_manifest.begin()
+                    + static_cast<std::ptrdiff_t>(manifest_bytes), encoded_manifest_again.begin())
+              && encoded_manifest[manifest_bytes] == std::byte{0xCC}
+              && manifest_decode_result == WorldManifestError::None
+              && decoded_region_count == world_regions.size()
+              && decoded_manifest.world_uuid == world_manifest.world_uuid
+              && decoded_manifest.world_seed == world_manifest.world_seed
+              && decoded_manifest.snapshot_revision == world_manifest.snapshot_revision
+              && decoded_manifest.generator_version == world_manifest.generator_version
+              && decoded_manifest.schema_major == world_manifest.schema_major
+              && decoded_manifest.schema_minor == world_manifest.schema_minor
+              && decoded_manifest.payloads[1].payload_crc32c == 0x33334444U
+              && decoded_manifest.payloads[2].stored_bytes == 0U
+              && decoded_regions[0].region_x == -1
+              && decoded_regions[0].region_z == std::numeric_limits<std::int64_t>::min()
+              && decoded_regions[2].region_x == std::numeric_limits<std::int64_t>::max(),
+              "world manifest v1 round-trips world identity, payload descriptors and sorted signed region references deterministically");
+
+        WorldManifest preserved_manifest{};
+        preserved_manifest.snapshot_revision = 777U;
+        std::array<WorldRegionDescriptor, 2> preserved_regions{};
+        preserved_regions[0].region_x = 555;
+        std::uint32_t preserved_count = 444U;
+        check(decode_world_manifest(std::span<const std::byte>{encoded_manifest}.first(manifest_bytes),
+                  preserved_manifest, preserved_regions, preserved_count)
+                  == WorldManifestError::RegionOutputTooSmall
+              && preserved_manifest.snapshot_revision == 777U
+              && preserved_regions[0].region_x == 555
+              && preserved_count == 444U,
+              "world manifest decoder rejects undersized region output without publishing partial state");
+
+        auto corrupt_header = encoded_manifest;
+        corrupt_header[24U] ^= std::byte{0x01};
+        check(decode_world_manifest(std::span<const std::byte>{corrupt_header}.first(manifest_bytes),
+                  preserved_manifest, decoded_regions, preserved_count)
+                  == WorldManifestError::BadHeaderChecksum
+              && preserved_manifest.snapshot_revision == 777U,
+              "world manifest header checksum protects world identity and revision fields");
+
+        auto corrupt_directory = encoded_manifest;
+        corrupt_directory[kWorldManifestHeaderBytes + 8U] ^= std::byte{0x01};
+        check(decode_world_manifest(std::span<const std::byte>{corrupt_directory}.first(manifest_bytes),
+                  preserved_manifest, decoded_regions, preserved_count)
+                  == WorldManifestError::BadDirectoryChecksum
+              && preserved_manifest.snapshot_revision == 777U,
+              "world manifest directory checksum detects payload descriptor corruption");
+
+        std::array<std::byte, 64U> too_small_manifest{};
+        too_small_manifest.fill(std::byte{0x5A});
+        const auto too_small_result = encode_world_manifest(
+            world_manifest, world_regions, too_small_manifest);
+        check(too_small_result == WorldManifestError::OutputTooSmall
+              && std::all_of(too_small_manifest.begin(), too_small_manifest.end(),
+                  [](std::byte value) { return value == std::byte{0x5A}; }),
+              "world manifest encoder rejects short output without changing caller memory");
+
+        WorldManifest invalid_uuid = world_manifest;
+        invalid_uuid.world_uuid.fill(std::byte{0});
+        check(encode_world_manifest(invalid_uuid, world_regions, encoded_manifest)
+                  == WorldManifestError::InvalidUuid,
+              "world manifest rejects the nil world UUID");
+
+        WorldManifest unsupported_payload = world_manifest;
+        unsupported_payload.payloads[0].stored_bytes += 1U;
+        check(encode_world_manifest(unsupported_payload, world_regions, encoded_manifest)
+                  == WorldManifestError::UnsupportedPayloadEncoding,
+              "world manifest rejects mismatched stored/raw lengths until a compression codec is versioned");
+
+        auto duplicate_regions = world_regions;
+        duplicate_regions[1] = duplicate_regions[0];
+        check(encode_world_manifest(world_manifest, duplicate_regions, encoded_manifest)
+                  == WorldManifestError::RegionOrderViolation,
+              "world manifest rejects duplicate or non-canonical region directory entries");
+
+        auto future_region = world_regions;
+        future_region[0].saved_revision = world_manifest.snapshot_revision + 1U;
+        check(encode_world_manifest(world_manifest, future_region, encoded_manifest)
+                  == WorldManifestError::RevisionOutOfRange,
+              "world manifest rejects region revisions newer than the snapshot commit revision");
+
+        check(decode_world_manifest(std::span<const std::byte>{encoded_manifest}.first(manifest_bytes - 1U),
+                  decoded_manifest, decoded_regions, decoded_region_count)
+                  == WorldManifestError::InputSizeMismatch
+              && decode_world_manifest(std::span<const std::byte>{encoded_manifest}.first(manifest_bytes + 1U),
+                  decoded_manifest, decoded_regions, decoded_region_count)
+                  == WorldManifestError::InputSizeMismatch,
+              "world manifest decoder requires the exact canonical manifest length");
+
+        check(world_manifest_encoded_size(kMaximumWorldRegionDescriptors + 1U) == 0U,
+              "world manifest encoded-size helper bounds pathological region counts");
+
+        auto invalid_order = world_regions;
+        std::swap(invalid_order[0], invalid_order[2]);
+        check(encode_world_manifest(world_manifest, invalid_order, encoded_manifest)
+                  == WorldManifestError::RegionOrderViolation,
+              "world manifest requires deterministic dimension/Z/X region ordering");
+
+        WorldManifest empty_world{};
+        empty_world.world_uuid[0] = std::byte{0x01};
+        std::array<std::byte, kWorldManifestHeaderBytes + kWorldManifestFixedDirectoryBytes> empty_world_bytes{};
+        const auto empty_encode = encode_world_manifest(empty_world,
+            std::span<const WorldRegionDescriptor>{}, empty_world_bytes);
+        WorldManifest empty_decoded{};
+        std::uint32_t empty_count = 99U;
+        const auto empty_decode = decode_world_manifest(empty_world_bytes, empty_decoded,
+            std::span<WorldRegionDescriptor>{}, empty_count);
+        check(empty_encode == WorldManifestError::None && empty_decode == WorldManifestError::None
+              && empty_count == 0U
+              && empty_decoded.payloads[0].kind == WorldPayloadKind::Player
+              && empty_decoded.payloads[1].kind == WorldPayloadKind::Entities
+              && empty_decoded.payloads[2].kind == WorldPayloadKind::BlockEntities,
+              "new world manifests default to the fixed Player/Entities/BlockEntities descriptor order");
+
+        auto undersized_image = world_regions;
+        undersized_image[0].image_bytes = kRegionMetadataBytes - 1U;
+        check(encode_world_manifest(world_manifest, undersized_image, encoded_manifest)
+                  == WorldManifestError::InvalidRegionDescriptor,
+              "world manifest rejects region-image references shorter than the fixed region metadata prefix");
+    }
+
+    {
+        using namespace mineshaft::persistence;
+        const auto unique_name = std::string{"mineshaft-region-store-"}
+            + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        const std::filesystem::path test_root = std::filesystem::temp_directory_path() / unique_name;
+        const std::filesystem::path region_path = test_root / "r.-2.4.mrgn";
+        std::error_code filesystem_error;
+        (void)std::filesystem::remove_all(test_root, filesystem_error);
+
+        const std::array<std::byte, 5> first_payload{
+            std::byte{0x01}, std::byte{0x03}, std::byte{0x05}, std::byte{0x07}, std::byte{0x09}};
+        const std::array<std::byte, 4> second_payload{
+            std::byte{0x02}, std::byte{0x04}, std::byte{0x06}, std::byte{0x08}};
+        const std::array<std::byte, 3> third_payload{
+            std::byte{0x0A}, std::byte{0x0B}, std::byte{0x0C}};
+        const RegionIdentity first_identity{-2, 4, 0U, 1U};
+        const RegionChunkInput first_chunk{17U, 3U, first_payload};
+        const RegionFileResult first_write = RegionFileStore::write_atomic(
+            region_path, first_identity, std::span<const RegionChunkInput>{&first_chunk, 1U});
+        LoadedRegion loaded_region{};
+        const RegionFileResult first_read = RegionFileStore::read_with_recovery(region_path, loaded_region);
+        check(first_write && first_read && loaded_region.metadata.identity.saved_revision == 1U
+              && loaded_region.chunks.size() == 1U && loaded_region.chunks[0].slot == 17U
+              && loaded_region.chunks[0].generation == 3U
+              && loaded_region.chunks[0].payload == std::vector<std::byte>(first_payload.begin(), first_payload.end()),
+              "durable region store writes and reads a validated region image with chunk records");
+
+        const RegionChunkInput second_chunk{19U, 4U, second_payload};
+        const RegionIdentity second_identity{-2, 4, 0U, 2U};
+        const RegionFileResult second_write = RegionFileStore::write_atomic(
+            region_path, second_identity, std::span<const RegionChunkInput>{&second_chunk, 1U});
+        const RegionFileResult idempotent_retry = RegionFileStore::write_atomic(
+            region_path, second_identity, std::span<const RegionChunkInput>{&second_chunk, 1U});
+        LoadedRegion after_idempotent_retry{};
+        const RegionFileResult idempotent_read = RegionFileStore::read_with_recovery(region_path, after_idempotent_retry);
+        check(second_write && idempotent_retry && idempotent_read
+              && after_idempotent_retry.metadata.identity.saved_revision == 2U
+              && after_idempotent_retry.chunks.size() == 1U
+              && after_idempotent_retry.chunks[0].payload == std::vector<std::byte>(second_payload.begin(), second_payload.end()),
+              "region store accepts an exact same-revision retry without changing committed data");
+
+        const RegionFileResult stale_retry = RegionFileStore::write_atomic(
+            region_path, first_identity, std::span<const RegionChunkInput>{&first_chunk, 1U});
+        LoadedRegion after_stale_retry{};
+        const RegionFileResult stale_read = RegionFileStore::read_with_recovery(region_path, after_stale_retry);
+        check(stale_retry.error == RegionFileError::StaleRevision && stale_read
+              && after_stale_retry.metadata.identity.saved_revision == 2U,
+              "region store rejects a stale worker revision instead of rolling back the primary");
+
+        const RegionChunkInput conflicting_same_revision{19U, 4U, third_payload};
+        const RegionFileResult conflicting_retry = RegionFileStore::write_atomic(
+            region_path, second_identity,
+            std::span<const RegionChunkInput>{&conflicting_same_revision, 1U});
+        LoadedRegion after_conflict{};
+        const RegionFileResult conflict_read = RegionFileStore::read_with_recovery(region_path, after_conflict);
+        check(conflicting_retry.error == RegionFileError::RevisionConflict && conflict_read
+              && after_conflict.metadata.identity.saved_revision == 2U
+              && after_conflict.chunks[0].payload == std::vector<std::byte>(second_payload.begin(), second_payload.end()),
+              "region store rejects different data claiming an already committed revision");
+
+        struct FaultTarget final { RegionFileFaultPoint point; };
+        const auto fault_hook = [](RegionFileFaultPoint point, void* context) noexcept -> bool {
+            return point == static_cast<FaultTarget*>(context)->point;
+        };
+        FaultTarget fault_target{RegionFileFaultPoint::AfterTemporaryFileSynced};
+        RegionFileOptions fault_options{};
+        fault_options.fault_hook = fault_hook;
+        fault_options.fault_context = &fault_target;
+        const RegionChunkInput third_chunk{21U, 5U, third_payload};
+        const RegionFileResult failed_write = RegionFileStore::write_atomic(
+            region_path, RegionIdentity{-2, 4, 0U, 3U},
+            std::span<const RegionChunkInput>{&third_chunk, 1U}, fault_options);
+        LoadedRegion after_failed_write{};
+        const RegionFileResult after_failed_read = RegionFileStore::read_with_recovery(region_path, after_failed_write);
+        check(second_write && failed_write.error == RegionFileError::InjectedFailure
+              && after_failed_read && !after_failed_write.recovered_from_backup
+              && after_failed_write.metadata.identity.saved_revision == 2U,
+              "interrupted pre-commit save leaves the previous primary region fully readable");
+
+        {
+            std::fstream corrupt(region_path, std::ios::binary | std::ios::in | std::ios::out);
+            char bad = static_cast<char>(0x00);
+            corrupt.seekp(0, std::ios::beg);
+            corrupt.write(&bad, 1);
+            corrupt.flush();
+        }
+        LoadedRegion recovered_region{};
+        const RegionFileResult recovered_read = RegionFileStore::read_with_recovery(region_path, recovered_region);
+        check(recovered_read && recovered_region.recovered_from_backup
+              && recovered_region.metadata.identity.saved_revision == 1U
+              && recovered_region.chunks.size() == 1U
+              && recovered_region.chunks[0].payload == std::vector<std::byte>(first_payload.begin(), first_payload.end()),
+              "corrupt primary region recovers from the last validated atomic backup");
+
+        RegionFileOptions repair_options{};
+        repair_options.repair_primary_from_backup = true;
+        LoadedRegion repaired_region{};
+        const RegionFileResult repaired_read = RegionFileStore::read_with_recovery(
+            region_path, repaired_region, repair_options);
+        LoadedRegion reread_repaired{};
+        const RegionFileResult reread_result = RegionFileStore::read_with_recovery(region_path, reread_repaired);
+        check(repaired_read && repaired_region.recovered_from_backup && repaired_region.primary_repaired
+              && reread_result && !reread_repaired.recovered_from_backup
+              && reread_repaired.metadata.identity.saved_revision == 1U,
+              "backup recovery can atomically repair the primary region file");
+
+        {
+            std::fstream corrupt_again(region_path, std::ios::binary | std::ios::in | std::ios::out);
+            const char bad = static_cast<char>(0x00);
+            corrupt_again.seekp(0, std::ios::beg);
+            corrupt_again.write(&bad, 1);
+            corrupt_again.flush();
+        }
+        const RegionFileResult idempotent_backup_restore = RegionFileStore::write_atomic(
+            region_path, first_identity, std::span<const RegionChunkInput>{&first_chunk, 1U});
+        LoadedRegion after_idempotent_restore{};
+        const RegionFileResult idempotent_restore_read = RegionFileStore::read_with_recovery(
+            region_path, after_idempotent_restore);
+        check(idempotent_backup_restore && idempotent_restore_read
+              && !after_idempotent_restore.recovered_from_backup
+              && after_idempotent_restore.metadata.identity.saved_revision == 1U,
+              "same-revision retry restores a corrupt primary from its newest valid backup");
+
+        fault_target.point = RegionFileFaultPoint::AfterBackupSynced;
+        const RegionFileResult after_backup_fault = RegionFileStore::write_atomic(
+            region_path, RegionIdentity{-2, 4, 0U, 4U},
+            std::span<const RegionChunkInput>{&second_chunk, 1U}, fault_options);
+        LoadedRegion still_primary{};
+        const RegionFileResult still_primary_read = RegionFileStore::read_with_recovery(region_path, still_primary);
+        check(after_backup_fault.error == RegionFileError::InjectedFailure && still_primary_read
+              && still_primary.metadata.identity.saved_revision == 1U
+              && !still_primary.recovered_from_backup,
+              "failure after backup sync cannot publish a partially committed primary");
+
+        fault_target.point = RegionFileFaultPoint::BeforePrimaryReplace;
+        const RegionFileResult before_replace_fault = RegionFileStore::write_atomic(
+            region_path, RegionIdentity{-2, 4, 0U, 5U},
+            std::span<const RegionChunkInput>{&third_chunk, 1U}, fault_options);
+        LoadedRegion unchanged_primary{};
+        const RegionFileResult unchanged_primary_read = RegionFileStore::read_with_recovery(region_path, unchanged_primary);
+        check(before_replace_fault.error == RegionFileError::InjectedFailure && unchanged_primary_read
+              && unchanged_primary.metadata.identity.saved_revision == 1U,
+              "failure immediately before atomic replace leaves the previous region intact");
+
+#ifndef _WIN32
+        const std::string lock_name = region_path.string() + ".lock";
+        const int external_lock = ::open(lock_name.c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+        bool busy_was_reported = false;
+        if (external_lock >= 0 && ::flock(external_lock, LOCK_EX | LOCK_NB) == 0) {
+            busy_was_reported = RegionFileStore::write_atomic(region_path, first_identity,
+                std::span<const RegionChunkInput>{&first_chunk, 1U}).error == RegionFileError::Busy;
+            (void)::flock(external_lock, LOCK_UN);
+        }
+        if (external_lock >= 0) (void)::close(external_lock);
+        check(busy_was_reported, "region store rejects a concurrent writer instead of interleaving saves");
+#endif
+
+        const std::array<RegionChunkInput, 2> duplicate_chunks{first_chunk, first_chunk};
+        const auto duplicate_result = RegionFileStore::write_atomic(
+            region_path, first_identity, duplicate_chunks);
+        RegionFileOptions tiny_options{};
+        tiny_options.maximum_file_bytes = kRegionMetadataBytes;
+        const auto too_large_result = RegionFileStore::write_atomic(
+            region_path, first_identity, std::span<const RegionChunkInput>{&first_chunk, 1U}, tiny_options);
+        LoadedRegion mismatch_output{};
+        mismatch_output.metadata.identity.saved_revision = 77U;
+        const auto mismatch_result = RegionFileStore::read_with_recovery(
+            region_path, mismatch_output, {}, RegionIdentity{999, 4, 0U, 0U});
+        check(duplicate_result.error == RegionFileError::DuplicateSlot
+              && too_large_result.error == RegionFileError::FileTooLarge
+              && mismatch_result.error == RegionFileError::NoValidCopy
+              && mismatch_output.metadata.identity.saved_revision == 77U,
+              "region store rejects duplicate slots, configured size overruns and wrong region identities");
+        (void)std::filesystem::remove_all(test_root, filesystem_error);
+    }
+
+    {
+        using namespace mineshaft::generation;
+        using namespace std::chrono_literals;
+        bool rejected_zero_workers = false;
+        bool rejected_zero_capacity = false;
+        try { GenerationJobScheduler invalid{0U, 1U}; }
+        catch (const std::invalid_argument&) { rejected_zero_workers = true; }
+        try { GenerationJobScheduler invalid{1U, 0U}; }
+        catch (const std::invalid_argument&) { rejected_zero_capacity = true; }
+        check(rejected_zero_workers && rejected_zero_capacity,
+              "generation scheduler rejects zero worker count and zero queue capacity");
+
+        GenerationJobScheduler scheduler{1U, 8U};
+        auto invalid_job = GenerationJobSpec{{0, 0}, {1U, GenerationStage::Empty},
+            GenerationStage::Noise, 0, [](const auto&) {}};
+        check(scheduler.submit(std::move(invalid_job)).error == GenerationSubmitError::InvalidJob,
+              "generation scheduler rejects skipped stage transitions");
+
+        std::promise<void> blocker_started;
+        std::promise<void> release_blocker;
+        const auto release_future = release_blocker.get_future().share();
+        auto blocker = GenerationJobSpec{{99, 99}, {1U, GenerationStage::Empty},
+            GenerationStage::StructureStarts, 0,
+            [&](const auto&) { blocker_started.set_value(); release_future.wait(); }};
+        const auto blocker_result = scheduler.submit(std::move(blocker));
+        const bool blocker_running = blocker_result
+            && blocker_started.get_future().wait_for(2s) == std::future_status::ready;
+        std::mutex order_mutex;
+        std::vector<int> dispatch_order;
+        const auto enqueue_order_item = [&](int value, std::int32_t priority) {
+            return scheduler.submit(GenerationJobSpec{{value, 0},
+                {1U, GenerationStage::Empty}, GenerationStage::StructureStarts,
+                priority, [&, value](const auto&) {
+                    std::lock_guard lock{order_mutex};
+                    dispatch_order.push_back(value);
+                }});
+        };
+        const auto later = enqueue_order_item(2, 20);
+        const auto urgent = enqueue_order_item(1, -10);
+        const auto tied = enqueue_order_item(3, 20);
+        release_blocker.set_value();
+        const bool jobs_completed = later && urgent && tied
+            && scheduler.wait_for(later.id, 2s)
+            && scheduler.wait_for(urgent.id, 2s)
+            && scheduler.wait_for(tied.id, 2s);
+        check(blocker_running && jobs_completed && dispatch_order == std::vector<int>{1, 2, 3},
+              "generation scheduler orders lower priorities first and preserves FIFO ties");
+
+        GenerationJobScheduler bounded{1U, 2U};
+        std::promise<void> bounded_started;
+        std::promise<void> bounded_release;
+        const auto bounded_release_future = bounded_release.get_future().share();
+        const auto running = bounded.submit(GenerationJobSpec{{0, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [&](const auto&) { bounded_started.set_value(); bounded_release_future.wait(); }});
+        const bool bounded_is_running = running
+            && bounded_started.get_future().wait_for(2s) == std::future_status::ready;
+        const auto queued_a = bounded.submit(GenerationJobSpec{{1, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 1,
+            [](const auto&) {}});
+        const auto queued_b = bounded.submit(GenerationJobSpec{{2, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 2,
+            [](const auto&) {}});
+        const auto overflow = bounded.submit(GenerationJobSpec{{3, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 3,
+            [](const auto&) {}});
+        const bool cancelled_slot = queued_a && bounded.cancel(queued_a.id);
+        const auto replacement = bounded.submit(GenerationJobSpec{{4, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 4,
+            [](const auto&) {}});
+        const bool queue_accounting = bounded.queued_count() == 2U;
+        bounded_release.set_value();
+        bounded.wait_idle();
+        check(bounded_is_running && queued_a && queued_b
+              && overflow.error == GenerationSubmitError::QueueFull
+              && cancelled_slot && replacement && queue_accounting
+              && bounded.snapshot(queued_a.id)->status == GenerationJobStatus::Cancelled,
+              "generation scheduler enforces bounded pending storage and reclaims cancelled slots");
+
+        GenerationJobScheduler cancellation{1U, 8U};
+        std::promise<void> cancel_blocker_started;
+        std::promise<void> cancel_blocker_release;
+        const auto cancel_release_future = cancel_blocker_release.get_future().share();
+        const auto cancel_blocker = cancellation.submit(GenerationJobSpec{{99, 99},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [&](const auto&) { cancel_blocker_started.set_value(); cancel_release_future.wait(); }});
+        const bool cancel_worker_ready = cancel_blocker
+            && cancel_blocker_started.get_future().wait_for(2s) == std::future_status::ready;
+        std::atomic<int> stale_runs{};
+        std::atomic<int> fresh_runs{};
+        const auto stale_a = cancellation.submit(GenerationJobSpec{{5, 6},
+            {7U, GenerationStage::Empty}, GenerationStage::StructureStarts, 1,
+            [&](const auto&) { ++stale_runs; }});
+        const auto stale_b = cancellation.submit(GenerationJobSpec{{5, 6},
+            {7U, GenerationStage::Empty}, GenerationStage::StructureStarts, 2,
+            [&](const auto&) { ++stale_runs; }});
+        const auto fresh = cancellation.submit(GenerationJobSpec{{5, 6},
+            {8U, GenerationStage::Empty}, GenerationStage::StructureStarts, 3,
+            [&](const auto&) { ++fresh_runs; }});
+        auto other_dimension_spec = GenerationJobSpec{{5, 6},
+            {7U, GenerationStage::Empty}, GenerationStage::StructureStarts, 4,
+            [&](const auto&) { ++fresh_runs; }};
+        other_dimension_spec.dimension = DimensionId{1U};
+        const auto other_dimension = cancellation.submit(std::move(other_dimension_spec));
+        const bool cancelled_by_id = cancellation.cancel(stale_a.id);
+        const auto cancelled_by_revision = cancellation.cancel_chunk_revision(DimensionId{0U}, {5, 6}, 7U);
+        cancel_blocker_release.set_value();
+        const bool fresh_completed = fresh && cancellation.wait_for(fresh.id, 2s);
+        const bool other_dimension_completed = other_dimension
+            && cancellation.wait_for(other_dimension.id, 2s);
+        check(cancel_worker_ready && stale_a && stale_b && fresh && other_dimension && cancelled_by_id
+              && cancelled_by_revision == 1U && fresh_completed && other_dimension_completed
+              && cancellation.snapshot(stale_a.id)->status == GenerationJobStatus::Cancelled
+              && cancellation.snapshot(stale_b.id)->status == GenerationJobStatus::Cancelled
+              && stale_runs.load() == 0 && fresh_runs.load() == 2,
+              "generation scheduler cancels only matching dimension, chunk and stale revision");
+
+        GenerationJobScheduler cooperative{1U, 2U};
+        std::promise<void> cooperative_started;
+        std::atomic<bool> observed_stop{};
+        const auto cooperative_job = cooperative.submit(GenerationJobSpec{{8, 9},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [&](const GenerationJobContext& context) {
+                cooperative_started.set_value();
+                while (!context.stop_requested()) std::this_thread::yield();
+                observed_stop.store(true);
+            }});
+        const bool cooperative_ready = cooperative_job
+            && cooperative_started.get_future().wait_for(2s) == std::future_status::ready;
+        const bool cancel_requested = cooperative_job && cooperative.cancel(cooperative_job.id);
+        const bool cooperative_done = cooperative_job && cooperative.wait_for(cooperative_job.id, 2s);
+        check(cooperative_ready && cancel_requested && cooperative_done && observed_stop.load()
+              && cooperative.snapshot(cooperative_job.id)->status == GenerationJobStatus::Cancelled,
+              "running generation tasks receive cooperative cancellation tokens");
+
+        GenerationJobScheduler reentrant{1U, 2U};
+        std::promise<void> reentrant_started;
+        std::atomic<bool> callback_inspected_state{};
+        GenerationJobId reentrant_id{};
+        const auto reentrant_job = reentrant.submit(GenerationJobSpec{{12, -4},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [&](const GenerationJobContext& context) {
+                std::stop_callback on_cancel{context.cancellation, [&] {
+                    const auto current = reentrant.snapshot(context.id);
+                    callback_inspected_state.store(current.has_value()
+                        && current->status == GenerationJobStatus::Running);
+                }};
+                reentrant_started.set_value();
+                while (!context.stop_requested()) std::this_thread::yield();
+            }});
+        reentrant_id = reentrant_job.id;
+        const bool reentrant_ready = reentrant_job
+            && reentrant_started.get_future().wait_for(2s) == std::future_status::ready;
+        const bool reentrant_cancelled = reentrant_job && reentrant.cancel(reentrant_id)
+            && reentrant.wait_for(reentrant_id, 2s);
+        check(reentrant_ready && reentrant_cancelled && callback_inspected_state.load(),
+              "stop callbacks may safely inspect job state without scheduler-mutex deadlock");
+
+        GenerationJobScheduler failures_scheduler{1U, 2U};
+        const auto failed_job = failures_scheduler.submit(GenerationJobSpec{{-3, 4},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [](const auto&) { throw std::runtime_error("terrain stage failed"); }});
+        const auto failed_result = failed_job ? failures_scheduler.wait(failed_job.id) : std::nullopt;
+        check(failed_result.has_value() && failed_result->status == GenerationJobStatus::Failed
+              && failed_result->error_message == "terrain stage failed",
+              "generation scheduler captures worker exceptions as inspectable failed states");
+
+        GenerationJobScheduler shutdown_scheduler{1U, 4U};
+        std::promise<void> shutdown_started;
+        const auto running_shutdown_job = shutdown_scheduler.submit(GenerationJobSpec{{0, 0},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [&](const GenerationJobContext& context) {
+                shutdown_started.set_value();
+                while (!context.stop_requested()) std::this_thread::yield();
+            }});
+        const bool shutdown_ready = running_shutdown_job
+            && shutdown_started.get_future().wait_for(2s) == std::future_status::ready;
+        const auto queued_shutdown_job = shutdown_scheduler.submit(GenerationJobSpec{{1, 1},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 1,
+            [](const auto&) {}});
+        shutdown_scheduler.shutdown();
+        check(shutdown_ready && queued_shutdown_job
+              && shutdown_scheduler.snapshot(running_shutdown_job.id)->status == GenerationJobStatus::Cancelled
+              && shutdown_scheduler.snapshot(queued_shutdown_job.id)->status == GenerationJobStatus::Cancelled
+              && shutdown_scheduler.submit(GenerationJobSpec{{2, 2},
+                    {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+                    [](const auto&) {}}).error == GenerationSubmitError::ShuttingDown,
+              "generation scheduler shutdown cancels work and rejects subsequent submissions");
+
+        const auto record_job = scheduler.submit(GenerationJobSpec{{-3, 4},
+            {1U, GenerationStage::Empty}, GenerationStage::StructureStarts, 0,
+            [](const auto&) {}});
+        const auto record_result = record_job ? scheduler.wait(record_job.id) : std::nullopt;
+        const bool record_forgotten = record_job && scheduler.forget(record_job.id)
+            && !scheduler.snapshot(record_job.id).has_value();
+        check(record_result.has_value() && record_result->status == GenerationJobStatus::Completed
+              && record_forgotten,
+              "generation scheduler retains completed job state until explicit forgetting");
+    }
+
+
+    std::cout << "\nNative checks: " << (checks - failures) << "/" << checks << " passed\n";
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}

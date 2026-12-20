@@ -1,0 +1,604 @@
+{
+  "algorithm": "SHA-256",
+  "format": "mineshaft-integrity-manifest-v1",
+  "version": "0.13.0",
+  "branch": "native-android-0.13.0",
+  "note": "Release-critical C++20 core, bounded voxel-world runtime, nine-slot inventory/hotbar, Android NativeActivity/GLES client, tests, build workflows and synchronized documentation.",
+  "files": [
+    {
+      "path": ".clang-format",
+      "bytes": 268,
+      "sha256": "099d126e98a726fa13041e0f671837f9fbe65161898fce6abd6f13912297fc99"
+    },
+    {
+      "path": ".editorconfig",
+      "bytes": 227,
+      "sha256": "133d7112ba9019ee9001ce6c2145efacd2394c33b122a69bfc7b350eaa8be73b"
+    },
+    {
+      "path": ".github/workflows/native-android-apk.yml",
+      "bytes": 8650,
+      "sha256": "e5f87a115df1ad3c091910c43067140a168d6636f7679f1a6315b2da1caae2bf"
+    },
+    {
+      "path": ".github/workflows/native-ci.yml",
+      "bytes": 1737,
+      "sha256": "93871a5f1237e3db9aedb94effdb0450428a86a0c2f9655d5bd1b5dd1fa35e78"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 271,
+      "sha256": "06e07124fd10b1770db67ba344509ffe908b104c3d93dfa06f0581a362e49269"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 5017,
+      "sha256": "e2bd5b5f35c4adf20314297027cca7ec84dfeb9e3de97c0a650dff5f6f411452"
+    },
+    {
+      "path": "CMakePresets.json",
+      "bytes": 2618,
+      "sha256": "6fe4b317484540922e5e34c4e40f23ee5feaefcb3c56f683b1470d27f6bcd4ea"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11199,
+      "sha256": "2be2c965b99cd7b35c1206087cbe4b87ebb3b2b5b3f9d0b6c3d6966710b90136"
+    },
+    {
+      "path": "android/README.md",
+      "bytes": 2484,
+      "sha256": "f6cb6167a8bb6f3c73973ebac8b1d4bb75c5be24a1f75918ac5fd13b5684a3d6"
+    },
+    {
+      "path": "android/app/build.gradle",
+      "bytes": 1051,
+      "sha256": "66d9634a1a94bfbca545e6c8e40f8ac1727df1e6deee1efff674f668e36f465f"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "bytes": 1114,
+      "sha256": "59284604908d5b4efb93b6415edbcab9afe7a7bbf25debe03ff9778c77d7ef91"
+    },
+    {
+      "path": "android/app/src/main/cpp/CMakeLists.txt",
+      "bytes": 1472,
+      "sha256": "90b08134e2a5e75c15dfcc06eff0c1679d3d789f0b391738f451ea29ededdeb3"
+    },
+    {
+      "path": "android/app/src/main/cpp/android_main.cpp",
+      "bytes": 31669,
+      "sha256": "b17cc4f43e0f20d2593f8e6f1140b433d213dc63f54fade4d3f933f35ee44f98"
+    },
+    {
+      "path": "android/build.gradle",
+      "bytes": 73,
+      "sha256": "4b08d3c261d317db5e5a5f7fa8ade50f361690e3b03fa86ee69a678f2a4b3a37"
+    },
+    {
+      "path": "android/gradle.properties",
+      "bytes": 122,
+      "sha256": "60d3a03a19fb7639737228dddd836b42188783d32ce52887293fccfdeee9c298"
+    },
+    {
+      "path": "android/settings.gradle",
+      "bytes": 332,
+      "sha256": "7b32aba8a5e9ae2c56d0ed8c0bba8dce37f37e64cd84e795ce39eb6d2ff73d0b"
+    },
+    {
+      "path": "assets/README.md",
+      "bytes": 393,
+      "sha256": "1a380157163ae0f8a7d3ea22af2644cca2c0048761ffa48696e2d15a07a42058"
+    },
+    {
+      "path": "ci/native-android-apk.yml",
+      "bytes": 8650,
+      "sha256": "e5f87a115df1ad3c091910c43067140a168d6636f7679f1a6315b2da1caae2bf"
+    },
+    {
+      "path": "ci/native-ci.yml",
+      "bytes": 1737,
+      "sha256": "93871a5f1237e3db9aedb94effdb0450428a86a0c2f9655d5bd1b5dd1fa35e78"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 48049,
+      "sha256": "4a31ad5801005ecb450af1eaa843e7fd9f0d4fa527aeaf91fae2d790e54a9cc2"
+    },
+    {
+      "path": "docs/AUDIT.md",
+      "bytes": 32906,
+      "sha256": "970bb8e41209ecdec2e42445609aefad48cbd53fbedd4481cf7ee55d6c2c74a3"
+    },
+    {
+      "path": "docs/BUDGETS.md",
+      "bytes": 5654,
+      "sha256": "0813bedead1a9ab766d4de31e8a995a77fa6c78aa1811c7bae8bfca99d26f42d"
+    },
+    {
+      "path": "docs/DATA_LAYOUTS.md",
+      "bytes": 12424,
+      "sha256": "b16f5a6a172f0ac53abc431f83bffc31590618ad121014cd1945b9167e0c4d7e"
+    },
+    {
+      "path": "docs/DEPENDENCIES.md",
+      "bytes": 2923,
+      "sha256": "63340da140ecfd69db71f55c5dd51108aa9bf3ca0335c2ab448564e95ecdffd8"
+    },
+    {
+      "path": "docs/FAILURE_MODES.md",
+      "bytes": 4316,
+      "sha256": "4c8872afb56aa53d3b38fbf06faf335496a022a757966da542f8fe6bde7036b4"
+    },
+    {
+      "path": "docs/MILESTONE_1_CONTRACT.md",
+      "bytes": 4850,
+      "sha256": "cfd60e857c74c233152e9efe65a4b0593059d5cfdd95149fe95dd0890694408b"
+    },
+    {
+      "path": "docs/MILESTONE_2_1_WORLD_FOUNDATION.md",
+      "bytes": 5296,
+      "sha256": "b951cb845550a61efc75da6e62671a5e84fa6878d0935729e988aa4b41ca2e33"
+    },
+    {
+      "path": "docs/MILESTONE_2_2_CHUNK_COLUMN.md",
+      "bytes": 6128,
+      "sha256": "b6dce1b2496336e276d78efaa8f3e04cafb69ae2fa5f27e11e88a98c367d9e5a"
+    },
+    {
+      "path": "docs/MILESTONE_2_3_COLUMN_HASH.md",
+      "bytes": 2570,
+      "sha256": "1b76a94e2f2d4e3d9087bcdb204e37fa141cbfc964f7ce527731d9182b4c50ae"
+    },
+    {
+      "path": "docs/MILESTONE_2_4_ANDROID_GLES_CLIENT.md",
+      "bytes": 2334,
+      "sha256": "41fb5cf7ac41bf33b92a55c0580c6ae64f3227834667c01d73694eea5f1ed735"
+    },
+    {
+      "path": "docs/MILESTONE_2_5_VOXEL_CLIENT.md",
+      "bytes": 3187,
+      "sha256": "804eae6eb7167d48bd8153ee907b901e8d4c3666d838e6e2d216aa5da74e8a19"
+    },
+    {
+      "path": "docs/MILESTONE_2_6_INVENTORY_HOTBAR.md",
+      "bytes": 2750,
+      "sha256": "8a6b80794ad0a3a485c15437f0e136a82ded8e0adc1d16d49db9e51b007f83e9"
+    },
+    {
+      "path": "docs/MILESTONE_2_FOUNDATION.md",
+      "bytes": 6121,
+      "sha256": "77a3c5e369267ab34a7f731af4f4e64843296c740ec3d2f0b7c9d5393dec5822"
+    },
+    {
+      "path": "docs/MILESTONE_3_1_NEIGHBOR_SNAPSHOT.md",
+      "bytes": 5392,
+      "sha256": "1ef895c32b27ce3b76b587bc54d3a015c1f129bc505733e5e5616236b029f0eb"
+    },
+    {
+      "path": "docs/MILESTONE_4_1_WORLDGEN_BOOTSTRAP.md",
+      "bytes": 6807,
+      "sha256": "d73ea428ae7dcdd992a374ab8d9344d31ac80b2e473c03eda3e1341b604d32e6"
+    },
+    {
+      "path": "docs/MILESTONE_4_2_GENERATION_SCHEDULER.md",
+      "bytes": 2883,
+      "sha256": "0cba71f219cbdd2dca106dfd87ab4cb6d45ec117f4ba051e7f54ccf01f4f9793"
+    },
+    {
+      "path": "docs/MILESTONE_5_1_LIGHTING_REFERENCE.md",
+      "bytes": 3324,
+      "sha256": "f0b9545a528ef2ea6d42155eb4132efddc09a4dc2abf8fb969006e33cdf2b50d"
+    },
+    {
+      "path": "docs/MILESTONE_6_1_REGION_CODEC.md",
+      "bytes": 3029,
+      "sha256": "304ca87c4a615d437cde45cafe3872e47e5a73999c59ac3be23a7a5d155e8191"
+    },
+    {
+      "path": "docs/MILESTONE_6_2_REGION_CODEC_V2.md",
+      "bytes": 3303,
+      "sha256": "0a11a62f65c98819865630f6604d8ae5e6e397d2e4123f7e428ca8416001f42f"
+    },
+    {
+      "path": "docs/MILESTONE_7_1_DURABLE_REGION_STORAGE.md",
+      "bytes": 4815,
+      "sha256": "4dcf0a3083f110c114dc144af7c97f16495dd725b1b130c2ac20645bc370ee73"
+    },
+    {
+      "path": "docs/MILESTONE_7_2_WORLD_MANIFEST.md",
+      "bytes": 5148,
+      "sha256": "53e711345e551c7d555a9b01fd59526391dac20af9887f9ef762d3e9b97b52ac"
+    },
+    {
+      "path": "docs/MINECRAFT_GAMEPLAY_PARITY_26.4.1.md",
+      "bytes": 13537,
+      "sha256": "b351b3e2a126aaf974fd154c481855288b3b41519e4c271f7ea24b39248a5517"
+    },
+    {
+      "path": "docs/PROMPT_MILESTONE_1.md",
+      "bytes": 5792,
+      "sha256": "b30019b86a68ecda1585cb46c9f3879ab0ac037e8a8eb5402c1583def2024899"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "bytes": 8777,
+      "sha256": "fd2751c4338a4eb1cff39aaa1bd8a95d8dce416bcef67391a11c4575e5f6c225"
+    },
+    {
+      "path": "include/mineshaft/core/simulation_clock.hpp",
+      "bytes": 2611,
+      "sha256": "40f9494527dc702d33fd715d63561a80621d8775bf050a8fd091fd1c1771f2a9"
+    },
+    {
+      "path": "include/mineshaft/core/types.hpp",
+      "bytes": 863,
+      "sha256": "4ec9e483c9fcc18dfcad7067296f2e198accfa8421081d3c831a0b6a504c5d6d"
+    },
+    {
+      "path": "include/mineshaft/core/world_origin.hpp",
+      "bytes": 1150,
+      "sha256": "8d824fbf3b6d45f6d32d3dca66bc079dc8dc21c9cd8a3e6ad46d7356d86f56a9"
+    },
+    {
+      "path": "include/mineshaft/game/game_runtime.hpp",
+      "bytes": 1876,
+      "sha256": "87a4814ccd35d1daafce351496d8088b356f9f51fb07ef6d3ac8e01b66741563"
+    },
+    {
+      "path": "include/mineshaft/game/inventory.hpp",
+      "bytes": 1945,
+      "sha256": "1d65657543d61a56a98d101f92e100bfc70d92b74c9cf157da31b6a81e76a7e5"
+    },
+    {
+      "path": "include/mineshaft/game/voxel_world.hpp",
+      "bytes": 3641,
+      "sha256": "c346251c3470188afe32095c01aba25c356b117c9b597ce50dec8975fc74f46f"
+    },
+    {
+      "path": "include/mineshaft/generation/job_scheduler.hpp",
+      "bytes": 5265,
+      "sha256": "f0bdfe2a94264f969c49cfc2f743e3efffd504f13ba36f4f37a5c8a7c1d3bcc7"
+    },
+    {
+      "path": "include/mineshaft/generation/seed.hpp",
+      "bytes": 1935,
+      "sha256": "4b429765ad05e522054972e28c01175c812ca661c17851a2a69c9ccb215c0b5c"
+    },
+    {
+      "path": "include/mineshaft/generation/terrain_generator.hpp",
+      "bytes": 5200,
+      "sha256": "58431425da253226fdb622790ede102ef3056cdc5d4f35711284308f956d02a5"
+    },
+    {
+      "path": "include/mineshaft/items/README.md",
+      "bytes": 435,
+      "sha256": "9c2ee85e35cc4204dc7d45367b4bab918ef252ff2c30c35d0394e11dd93c4bfb"
+    },
+    {
+      "path": "include/mineshaft/jobs/README.md",
+      "bytes": 469,
+      "sha256": "fb89199a627af35807df38a1d22a0e6872876061896ae410569dcc012acb6c3e"
+    },
+    {
+      "path": "include/mineshaft/lighting/reference_lighting.hpp",
+      "bytes": 2798,
+      "sha256": "141ba9c91faa0a1bd05136939eadf72c46fd22ac868fc2c23c91929a1c6bea21"
+    },
+    {
+      "path": "include/mineshaft/memory/README.md",
+      "bytes": 466,
+      "sha256": "f364f124293b27c91d4eec2c92f248f4b2a38b06a2cdccb265722f49352ebd0b"
+    },
+    {
+      "path": "include/mineshaft/network/packet_header.hpp",
+      "bytes": 1569,
+      "sha256": "e0c095b3a34e850611a5ebdfc2ebe5d9afde1fb23dd8646bff2e231fd49c07bd"
+    },
+    {
+      "path": "include/mineshaft/persistence/region_codec.hpp",
+      "bytes": 4394,
+      "sha256": "98856e5ba7fcb3d13d40d742ef2d4d1f1ca06687e6d8c9afbac3286a2a414cee"
+    },
+    {
+      "path": "include/mineshaft/persistence/region_file.hpp",
+      "bytes": 3145,
+      "sha256": "f868939de968a4e1ef03a5faa3be580536adde93063acd508c2671823078ddcf"
+    },
+    {
+      "path": "include/mineshaft/persistence/world_manifest.hpp",
+      "bytes": 3514,
+      "sha256": "84a0a6aeee38cc3f256a01f7a9798a04121d362466c75acbfd9aca55b4082f97"
+    },
+    {
+      "path": "include/mineshaft/platform/README.md",
+      "bytes": 337,
+      "sha256": "8f39247fe40e2ac478cd2c09f35f9760e20e3336c2a69332cdf7db5042e8c035"
+    },
+    {
+      "path": "include/mineshaft/render/staging_ring.hpp",
+      "bytes": 3054,
+      "sha256": "7462c5b016250925b8f8daaaa9e153a2d1412ae09832059ba4849abf5f17f529"
+    },
+    {
+      "path": "include/mineshaft/world/chunk_column.hpp",
+      "bytes": 3549,
+      "sha256": "4c8f9633f021439180a4c5b98830f8cbaec5afe63be805613e77abf58ce854a9"
+    },
+    {
+      "path": "include/mineshaft/world/coordinates.hpp",
+      "bytes": 5406,
+      "sha256": "d75b7beb5094e5ca7429f94f6775050c98062db261d21ad1b98520fd4c62a6dc"
+    },
+    {
+      "path": "include/mineshaft/world/greedy_mesher.hpp",
+      "bytes": 5573,
+      "sha256": "df3b4c08d74f666341d0438d8aec0e571f55eaae7618e253d2889834d9d6fc5c"
+    },
+    {
+      "path": "include/mineshaft/world/neighborhood_snapshot.hpp",
+      "bytes": 2874,
+      "sha256": "dfa999b2c70ed7fc092ae5e5963b5cf4f330a5e0e0bb1ea16c65da95b63b6e0a"
+    },
+    {
+      "path": "include/mineshaft/world/stable_hash.hpp",
+      "bytes": 602,
+      "sha256": "941603ca71cbd2c97e30c4092536649cbb0837d0f3b87612467d90bd53d59bd0"
+    },
+    {
+      "path": "include/mineshaft/world/subchunk.hpp",
+      "bytes": 4205,
+      "sha256": "cc6efb10dd2d92db2adbb4c9a8810489a3d355f63a9d18027dd9c8e1a88ee42e"
+    },
+    {
+      "path": "include/mineshaft/world/voxel_raycast.hpp",
+      "bytes": 965,
+      "sha256": "1f14318027d97c08026ce6c26127e6be0c9b7c0a03d44638b80e5f139ed47f31"
+    },
+    {
+      "path": "integrity/sha256-v0.1.0.json",
+      "bytes": 6448,
+      "sha256": "bfd6d3cbd06eaea9e21f89e3686c3043fc398593c12626fd460cfa4da5b59193"
+    },
+    {
+      "path": "integrity/sha256-v0.10.0.json",
+      "bytes": 15041,
+      "sha256": "f4378149a4e0e7d2ce1302b7f1c11c73fe6d845c93371d7dd2f8d100b1a085f3"
+    },
+    {
+      "path": "integrity/sha256-v0.11.0.json",
+      "bytes": 16946,
+      "sha256": "998753b956d07b5366cba406381317c0ae322dd12760cae74aa34a6f76353b9e"
+    },
+    {
+      "path": "integrity/sha256-v0.12.0.json",
+      "bytes": 19253,
+      "sha256": "31a091e75f0ddb6dc85d399922571c569f654777d14923f63192c349a475b68c"
+    },
+    {
+      "path": "integrity/sha256-v0.2.0.json",
+      "bytes": 8279,
+      "sha256": "7c96e803dd24b3127dc61ce4f47b74d24c057e1f0f86ed2908574198f5db20c8"
+    },
+    {
+      "path": "integrity/sha256-v0.4.0.json",
+      "bytes": 9503,
+      "sha256": "5b556c7165f7da21fe5d3a34302d4c5d2f1567539dcae2240b6d7d5100f33323"
+    },
+    {
+      "path": "integrity/sha256-v0.5.0.json",
+      "bytes": 11094,
+      "sha256": "42f2870feebfeca9e01d9fb41d8ecb6403eb3171bb251421feaebcdb360dc7ba"
+    },
+    {
+      "path": "integrity/sha256-v0.7.0.json",
+      "bytes": 13205,
+      "sha256": "b727941bbfed949fb7bef99aa6626e51efc525e443d453c7196619efece977d9"
+    },
+    {
+      "path": "integrity/sha256-v0.8.0.json",
+      "bytes": 13377,
+      "sha256": "678c2c15443ad477958b0e76bfe909e120e2314a9b6da391d956ebe8af3b08d3"
+    },
+    {
+      "path": "integrity/sha256-v0.9.0.json",
+      "bytes": 14268,
+      "sha256": "f549661c8d33951a4de0af7529c8a3e099b5644aea4374c25775d95dbec94e84"
+    },
+    {
+      "path": "shaders/README.md",
+      "bytes": 416,
+      "sha256": "7516c6d0756bbf8c393013c6b8e918703ae3f1b90ad6fb7df7138a853196e9c4"
+    },
+    {
+      "path": "src/core/simulation_clock.cpp",
+      "bytes": 213,
+      "sha256": "993863e5dd431da5a2701a9e1737077a7907a32f69fb5a3dd42f83074eef0290"
+    },
+    {
+      "path": "src/core/world_origin.cpp",
+      "bytes": 3351,
+      "sha256": "6bf9888acb1cb0d2ca416d7195ace90e9bfdd13a8f6b280fcb1775c2db8b1480"
+    },
+    {
+      "path": "src/game/game_runtime.cpp",
+      "bytes": 8391,
+      "sha256": "ee0c3b42c0af8e2ba56c17df9581c1af9175b318daf1fa49df84f217f2080538"
+    },
+    {
+      "path": "src/game/inventory.cpp",
+      "bytes": 4303,
+      "sha256": "12178b6ed39d412edc96a00daeb6ea1b6733d20f099742b859fc2fd51c5eff29"
+    },
+    {
+      "path": "src/game/voxel_world.cpp",
+      "bytes": 11131,
+      "sha256": "fbb0f6043aa8f698a01b0f49a2e41588dc920e1c5e6e21457fc50ca52f943631"
+    },
+    {
+      "path": "src/generation/job_scheduler.cpp",
+      "bytes": 11292,
+      "sha256": "67e3554e522ec25cd3295e759e00f3a4977dba4d65657aed8ed574cf27289de3"
+    },
+    {
+      "path": "src/generation/seed.cpp",
+      "bytes": 1500,
+      "sha256": "044dbfb78d480c1e730d54821c3b5e8c10e4bea5b6522e875c99a3351fcc1940"
+    },
+    {
+      "path": "src/generation/terrain_generator.cpp",
+      "bytes": 13222,
+      "sha256": "66f17c581f7cf5411ef0b0befeeca1e306c677416e0d4980d19165ce058123fe"
+    },
+    {
+      "path": "src/lighting/reference_lighting.cpp",
+      "bytes": 4673,
+      "sha256": "ae377d9a53233fc22f6f01b58142237973fb5ae5ceb030ed7c8effdd00093b35"
+    },
+    {
+      "path": "src/main.cpp",
+      "bytes": 1317,
+      "sha256": "cdc7b9fc87babbf587eed8920dd646b3490c574a7d9ba7d81dc526552763a54b"
+    },
+    {
+      "path": "src/persistence/region_codec.cpp",
+      "bytes": 14464,
+      "sha256": "dc7e8fbe02c87ca5a2f5060ae850d899895ef51881d605e9e89e976cae6711fb"
+    },
+    {
+      "path": "src/persistence/region_file.cpp",
+      "bytes": 31799,
+      "sha256": "6692a81e1c11d095456d463c9a039606c01330052e7f2f1ae726ef0c5d970544"
+    },
+    {
+      "path": "src/persistence/world_manifest.cpp",
+      "bytes": 15376,
+      "sha256": "5a371da4c52a2ca04c5335d1f7896508f2be3b236191f447fa38d3a86f749c9a"
+    },
+    {
+      "path": "src/render/staging_ring.cpp",
+      "bytes": 6561,
+      "sha256": "bde030566fb9b990877b04f9cf0d5b999623ade70f8e9ceac1a6db85f51bed6b"
+    },
+    {
+      "path": "src/world/chunk_column.cpp",
+      "bytes": 2645,
+      "sha256": "13695b684620b5ef54e543166918ab2f1dd2c40cdd575cabb5abf145e545a974"
+    },
+    {
+      "path": "src/world/greedy_mesher.cpp",
+      "bytes": 8299,
+      "sha256": "1d272a255d68b62d0fc37613c653cf969dd33b5f9c7e55a4c2787b0a20ce76e3"
+    },
+    {
+      "path": "src/world/neighborhood_snapshot.cpp",
+      "bytes": 5814,
+      "sha256": "a185b66f05d796f0099e069d513fa746f0a53898f001140f2db057783be8e6c7"
+    },
+    {
+      "path": "src/world/stable_hash.cpp",
+      "bytes": 2826,
+      "sha256": "5433d2214145c5c4acc10c0e7ca5d6c96634b3d0c1ff6d228f2830f8cc1da207"
+    },
+    {
+      "path": "src/world/subchunk.cpp",
+      "bytes": 11980,
+      "sha256": "256568abc8a5de00e541a1408f4e336a3acb461691838c0c255567e5e8d3bb9e"
+    },
+    {
+      "path": "src/world/voxel_raycast.cpp",
+      "bytes": 4554,
+      "sha256": "d4f680008a85b59052761e393dfce38f4bf3fd2c50ab858967bb81abc2c8f3c5"
+    },
+    {
+      "path": "tests/test_chunk_column_catch2.cpp",
+      "bytes": 2569,
+      "sha256": "a9fbd6b3d42f00ac0ff444609d279056817d03b6c11c2173c50a99eefce2fda7"
+    },
+    {
+      "path": "tests/test_generation_scheduler_catch2.cpp",
+      "bytes": 10574,
+      "sha256": "008546be619bbb3cc4e673bd03f62396acf5cca9cccf77a2d70b5269a648b7cb"
+    },
+    {
+      "path": "tests/test_inventory_catch2.cpp",
+      "bytes": 2652,
+      "sha256": "850e22332e9bb6a496adebb76f0a182ac36cfef83f31d548ee3dfcbb409a4103"
+    },
+    {
+      "path": "tests/test_lighting_reference_catch2.cpp",
+      "bytes": 2486,
+      "sha256": "6f12360d9fa5639011f99450f65ae99ea011c7e9e0b1431f33e8286f930e6469"
+    },
+    {
+      "path": "tests/test_milestone1_catch2.cpp",
+      "bytes": 7657,
+      "sha256": "92045fd0b93740eddd36eb247906024390f293c7d4d1e9beeeab90a23f0dc33c"
+    },
+    {
+      "path": "tests/test_native_offline.cpp",
+      "bytes": 103846,
+      "sha256": "2a2e9302ca3b8ef9c31b9013bb555053078d02e99b4f5c0974fb7d8990f42627"
+    },
+    {
+      "path": "tests/test_neighborhood_snapshot_catch2.cpp",
+      "bytes": 3250,
+      "sha256": "806b886dcd7887dcc05814b0e1bd808739916da1bd7b8e970a85f65b57d63362"
+    },
+    {
+      "path": "tests/test_region_codec_catch2.cpp",
+      "bytes": 7630,
+      "sha256": "8d256cc7dc93617c64c547ea7ae8d12c5f13659d813a55af9b8c11ff926a5d27"
+    },
+    {
+      "path": "tests/test_region_file_catch2.cpp",
+      "bytes": 2958,
+      "sha256": "b02dbae926b453357db2ad127a2f61ea7cc95581a9c47219b581f7a3d79aeff1"
+    },
+    {
+      "path": "tests/test_render_foundation_catch2.cpp",
+      "bytes": 6016,
+      "sha256": "f6017b2d181d4bf49500944bd17f701a9dc6b2362fd21d14d52d229ba4fa33b9"
+    },
+    {
+      "path": "tests/test_voxel_world_catch2.cpp",
+      "bytes": 2580,
+      "sha256": "ecd3e6ee7a02d9a4c72c270ee21befc43f15e7ac2545b669c912fff1ffd90886"
+    },
+    {
+      "path": "tests/test_world_foundation_catch2.cpp",
+      "bytes": 4756,
+      "sha256": "c409dcd4ea33b3627d8d8baf7362d9d605d5557bcc19b4f3c421f64a49fb6a77"
+    },
+    {
+      "path": "tests/test_world_generation_catch2.cpp",
+      "bytes": 5898,
+      "sha256": "e3c89937590cb045f5e558031b781644265b2fa3a9510249d2daf11dbb39c6d0"
+    },
+    {
+      "path": "tests/test_world_hash_catch2.cpp",
+      "bytes": 1827,
+      "sha256": "362d19dda66cf479b577e0d0f9aa5a9c39ecd44d374045fc39dfd0ca14cc9fdb"
+    },
+    {
+      "path": "tests/test_world_manifest_catch2.cpp",
+      "bytes": 7432,
+      "sha256": "daa4464e92da1cb9cba8daf35520b8096fc917665300937d65ecb516bc386ada"
+    },
+    {
+      "path": "tools/verify_integrity.py",
+      "bytes": 3165,
+      "sha256": "b52e1d092f375a719139e20bd9335fae8fe514abf150ce2c2ef3bb76f4eb02a6"
+    },
+    {
+      "path": "vcpkg-configuration.json",
+      "bytes": 180,
+      "sha256": "f26736194c23e2e9bdc7565ddcdfae50301502bd7f4c93db3253b9b8a666ebf5"
+    },
+    {
+      "path": "vcpkg.json",
+      "bytes": 467,
+      "sha256": "bdae515eabb0d2a5c1dc060d29d818163bff4fc64f05229bdab2b9ca05baca31"
+    }
+  ]
+}

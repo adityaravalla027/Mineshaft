@@ -1,6 +1,6 @@
 # Mineshaft Native — C++20 / Vulkan Architecture Contract
 
-**Document version:** 0.12.0  
+**Document version:** 0.13.0  
 **Target:** 64-bit desktop native client + headless authoritative server  
 **Coordinate contract:** right-handed; +X east, +Y up, +Z south; one world unit = one metre = one block edge  
 **Simulation:** 20 fixed ticks/second; 50 ms per tick  
@@ -400,3 +400,8 @@ native-cpp/
 ```
 
 Only the `core`, `world/subchunk`, `world/greedy_mesher`, `world/voxel_raycast` and clock modules are implemented in Milestone 1. Other directory boundaries are planned interfaces, not claimed implementation.
+
+
+## 14. Implemented native gameplay slice (0.13.0)
+
+The separately built Android NativeActivity currently uses EGL/OpenGL ES 3.0 and a bounded 5×5 generated / 3×3 meshed voxel window. It provides first-person movement, jump, DDA block mining/placement, a nine-slot inventory with 64-item stacks, touch hotbar selection and CRC32C-protected save version 3. Save readers retain version 1 and 2 compatibility. This is a narrow prototype slice; the target Vulkan desktop renderer, fully streamed world, complete survival simulation, inventory registry migration, ECS/server/networking, audio and production UI described elsewhere in this contract are not implemented.

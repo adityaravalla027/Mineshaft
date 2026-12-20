@@ -2,7 +2,7 @@ name: Mineshaft Native C++ CI
 
 on:
   push:
-    branches: [native-android-0.12.0]
+    branches: [native-android-0.13.0]
     paths:
       - 'native-cpp/**'
       - '.github/workflows/native-ci.yml'
@@ -34,7 +34,7 @@ jobs:
         env:
           GIT_DEFAULT_HASH: sha256
         with:
-          ref: native-android-0.12.0
+          ref: native-android-0.13.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -55,4 +55,4 @@ jobs:
       - name: Test
         run: ctest --test-dir build/ci --output-on-failure
       - name: Verify SHA-256 source manifest
-        run: python tools/verify_integrity.py integrity/sha256-v0.12.0.json
+        run: python tools/verify_integrity.py integrity/sha256-v0.13.0.json
