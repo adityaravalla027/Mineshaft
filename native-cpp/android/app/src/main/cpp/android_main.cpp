@@ -1,4 +1,5 @@
 #include "mineshaft/game/game_runtime.hpp"
+#include "mineshaft/game/voxel_world.hpp"
 
 #include <android/log.h>
 #include <android/native_activity.h>
@@ -21,6 +22,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "MineshaftNative", __VA_ARGS__)
@@ -159,6 +161,7 @@ struct SaveState final {
     double z{};
     float yaw{};
     float pitch{};
+    std::vector<mineshaft::game::WorldBlockEdit> edits{};
 };
 
 std::string save_path(const android_app* app) {
@@ -172,31 +175,57 @@ bool read_save(const android_app* app, SaveState& output) {
     std::getline(file, payload);
     std::string checksum_line;
     std::getline(file, checksum_line);
-    if (payload.empty() || checksum_line.empty()) return false;
+    if (payload.empty() || payload.size() > 1024U * 1024U || checksum_line.empty()) return false;
     unsigned long stored = 0;
     try { stored = std::stoul(checksum_line, nullptr, 16); } catch (...) { return false; }
-    if (crc32c(payload) != static_cast<std::uint32_t>(stored)) return false;
+    if (stored > 0xFFFFFFFFUL || crc32c(payload) != static_cast<std::uint32_t>(stored)) return false;
+
     std::istringstream input(payload);
     std::string magic;
     int version = 0;
     SaveState candidate{};
     if (!(input >> magic >> version >> candidate.seed >> candidate.x >> candidate.y
                 >> candidate.z >> candidate.yaw >> candidate.pitch)) return false;
-    if (magic != "MINESHAFT_NATIVE_SAVE" || version != 1 ||
+    if (magic != "MINESHAFT_NATIVE_SAVE" || (version != 1 && version != 2) ||
         !std::isfinite(candidate.x) || !std::isfinite(candidate.y) || !std::isfinite(candidate.z) ||
         !std::isfinite(candidate.yaw) || !std::isfinite(candidate.pitch) ||
         std::abs(candidate.x) > 1.0e7 || std::abs(candidate.z) > 1.0e7 ||
         candidate.y < -128.0 || candidate.y > 512.0) return false;
-    output = candidate;
+
+    if (version == 2) {
+        std::size_t edit_count = 0U;
+        if (!(input >> edit_count) || edit_count > mineshaft::game::VoxelWorld::kMaximumPersistedEdits) return false;
+        candidate.edits.reserve(edit_count);
+        for (std::size_t i = 0U; i < edit_count; ++i) {
+            mineshaft::game::WorldBlockEdit edit{};
+            unsigned int state = 0U;
+            if (!(input >> edit.x >> edit.y >> edit.z >> state) || state >= mineshaft::game::VoxelWorld::kMaterialCount ||
+                edit.y < mineshaft::world::kWorldMinY || edit.y > mineshaft::world::kWorldMaxY ||
+                std::abs(static_cast<double>(edit.x)) > 1.0e7 ||
+                std::abs(static_cast<double>(edit.z)) > 1.0e7) return false;
+            edit.state = static_cast<mineshaft::BlockStateId>(state);
+            candidate.edits.push_back(edit);
+        }
+    }
+    input >> std::ws;
+    if (!input.eof()) return false;
+    output = std::move(candidate);
     return true;
 }
 
-void write_save(const android_app* app, const GameRuntime& game) {
+void write_save(const android_app* app, const GameRuntime& game,
+                const mineshaft::game::VoxelWorld& world) {
     const auto& p = game.player();
+    const auto& edits = world.edits();
     std::ostringstream payload;
     payload.precision(17);
-    payload << "MINESHAFT_NATIVE_SAVE 1 " << game.world_seed() << ' '
-            << p.x << ' ' << p.y << ' ' << p.z << ' ' << p.yaw << ' ' << p.pitch;
+    payload << "MINESHAFT_NATIVE_SAVE 2 " << game.world_seed() << ' '
+            << p.x << ' ' << p.y << ' ' << p.z << ' ' << p.yaw << ' ' << p.pitch
+            << ' ' << edits.size();
+    for (const auto& edit : edits) {
+        payload << ' ' << edit.x << ' ' << edit.y << ' ' << edit.z
+                << ' ' << static_cast<unsigned int>(edit.state);
+    }
     const std::string body = payload.str();
     char checksum[16]{};
     std::snprintf(checksum, sizeof(checksum), "%08x", crc32c(body));
@@ -220,6 +249,7 @@ struct Touch final {
     bool movement{};
     bool jump_button{};
     bool jump_candidate{};
+    bool moved{};
     int id{-1};
     float start_x{};
     float start_y{};
@@ -243,17 +273,79 @@ struct Engine final {
     int height{1};
     std::vector<TerrainVertex> mesh;
     std::unique_ptr<GameRuntime> game;
+    std::unique_ptr<mineshaft::game::VoxelWorld> world;
     std::array<Touch, 10> touches{};
     float move_forward{};
     float move_strafe{};
     float look_yaw{};
     float look_pitch{};
     bool jump_pending{};
+    bool mine_pending{};
+    bool place_pending{};
     bool has_focus{};
     bool saved{};
     std::chrono::steady_clock::time_point previous_frame{};
     std::chrono::steady_clock::time_point last_save{};
 };
+
+void upload_mesh(Engine& e) {
+    if (e.display == EGL_NO_DISPLAY || e.vbo == 0U) return;
+    glBindBuffer(GL_ARRAY_BUFFER, e.vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(e.mesh.size() * sizeof(TerrainVertex)),
+                 e.mesh.data(), GL_STATIC_DRAW);
+    e.vertex_count = static_cast<GLsizei>(e.mesh.size());
+    glBindBuffer(GL_ARRAY_BUFFER, 0U);
+    LOGI("Voxel mesh uploaded: %d vertices", e.vertex_count);
+}
+
+void apply_block_actions(Engine& e) {
+    if (!e.world || (!e.mine_pending && !e.place_pending)) return;
+    const bool mine = e.mine_pending;
+    e.mine_pending = false;
+    e.place_pending = false;
+    const auto& p = e.game->player();
+    const float cp = std::cos(p.pitch);
+    const mineshaft::Vec3d eye{p.x, p.y + 1.62, p.z};
+    const mineshaft::Vec3d direction{static_cast<double>(std::sin(p.yaw) * cp),
+                          static_cast<double>(std::sin(p.pitch)),
+                          static_cast<double>(-std::cos(p.yaw) * cp)};
+    const mineshaft::RaycastQuery query{.origin = eye, .direction = direction,
+        .max_distance = 6.0, .context = nullptr, .get_block = nullptr, .is_targetable = nullptr};
+    mineshaft::BlockHit hit{};
+    if (!e.world->raycast(query, hit)) return;
+
+    bool changed = false;
+    if (mine) {
+        changed = e.world->set_block(hit.x, hit.y, hit.z, 0U);
+    } else {
+        std::int64_t x = hit.x, y = hit.y, z = hit.z;
+        switch (hit.entered_face) {
+        case mineshaft::HitFace::NegativeX: --x; break;
+        case mineshaft::HitFace::PositiveX: ++x; break;
+        case mineshaft::HitFace::NegativeY: --y; break;
+        case mineshaft::HitFace::PositiveY: ++y; break;
+        case mineshaft::HitFace::NegativeZ: --z; break;
+        case mineshaft::HitFace::PositiveZ: ++z; break;
+        case mineshaft::HitFace::Inside: return;
+        }
+        const bool intersects_player =
+            static_cast<double>(x) < p.x + 0.3 && static_cast<double>(x + 1) > p.x - 0.3 &&
+            static_cast<double>(y) < p.y + 1.8 && static_cast<double>(y + 1) > p.y &&
+            static_cast<double>(z) < p.z + 0.3 && static_cast<double>(z + 1) > p.z - 0.3;
+        if (!intersects_player && e.world->get_block(x, y, z) == 0U) {
+            changed = e.world->set_block(x, y, z,
+                static_cast<mineshaft::BlockStateId>(mineshaft::generation::TerrainBlockId::Dirt));
+        }
+    }
+    if (changed) {
+        if (mine) LOGI("Block mined at %lld %lld %lld", static_cast<long long>(hit.x),
+                       static_cast<long long>(hit.y), static_cast<long long>(hit.z));
+        else LOGI("Block placed adjacent to %lld %lld %lld", static_cast<long long>(hit.x),
+                  static_cast<long long>(hit.y), static_cast<long long>(hit.z));
+        e.mesh = e.world->build_mesh();
+        upload_mesh(e);
+    }
+}
 
 bool create_display(Engine& e) {
     e.display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -296,8 +388,6 @@ bool create_display(Engine& e) {
     glGenBuffers(1, &e.vbo);
     glBindVertexArray(e.vao);
     glBindBuffer(GL_ARRAY_BUFFER, e.vbo);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(e.mesh.size() * sizeof(TerrainVertex)),
-                 e.mesh.data(), GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
                           reinterpret_cast<void*>(offsetof(TerrainVertex, x)));
@@ -305,8 +395,8 @@ bool create_display(Engine& e) {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
                           reinterpret_cast<void*>(offsetof(TerrainVertex, r)));
     glBindVertexArray(0);
-    e.vertex_count = static_cast<GLsizei>(e.mesh.size());
-    LOGI("Native GLES3 renderer ready: %dx%d, %d terrain vertices", e.width, e.height, e.vertex_count);
+    upload_mesh(e);
+    LOGI("Native GLES3 voxel renderer ready: %dx%d, %d vertices", e.width, e.height, e.vertex_count);
     return true;
 }
 
@@ -357,14 +447,14 @@ void handle_command(android_app* app, int32_t command) {
         if (app->window != nullptr && e->display == EGL_NO_DISPLAY) create_display(*e);
         break;
     case APP_CMD_TERM_WINDOW:
-        if (e->game) write_save(app, *e->game);
+        if (e->game) write_save(app, *e->game, *e->world);
         destroy_display(*e);
         break;
     case APP_CMD_GAINED_FOCUS: e->has_focus = true; break;
     case APP_CMD_LOST_FOCUS: e->has_focus = false; break;
     case APP_CMD_PAUSE:
     case APP_CMD_STOP:
-        if (e->game) write_save(app, *e->game);
+        if (e->game) write_save(app, *e->game, *e->world);
         break;
     default: break;
     }
@@ -410,6 +500,8 @@ int32_t handle_input(android_app* app, AInputEvent* event) {
             const float py = AMotionEvent_getY(event, i);
             const float dx = px - touch->last_x;
             const float dy = py - touch->last_y;
+            if ((px - touch->start_x) * (px - touch->start_x) +
+                (py - touch->start_y) * (py - touch->start_y) > 36.0F) touch->moved = true;
             if (touch->movement) {
                 const float stick_x = (px - touch->start_x) / 92.0F;
                 const float stick_y = (py - touch->start_y) / 92.0F;
@@ -428,7 +520,15 @@ int32_t handle_input(android_app* app, AInputEvent* event) {
         masked == AMOTION_EVENT_ACTION_CANCEL) {
         Touch* touch = find_touch(*e, id);
         if (touch != nullptr) {
-            if (touch->jump_candidate) e->jump_pending = true;
+            const auto held = std::chrono::steady_clock::now() - touch->down_at;
+            const bool short_tap = held < std::chrono::milliseconds(420) && !touch->moved;
+            if (touch->jump_candidate) {
+                if (short_tap) e->jump_pending = true;
+                else if (!touch->moved) e->place_pending = true;
+            } else if (!touch->movement && !touch->moved && x > static_cast<float>(e->width) * 0.50F) {
+                if (short_tap) e->mine_pending = true;
+                else e->place_pending = true;
+            }
             if (touch->movement) { e->move_forward = 0.0F; e->move_strafe = 0.0F; }
             touch->active = false;
         }
@@ -456,14 +556,22 @@ extern "C" void android_main(android_app* app) {
         p.x = saved.x; p.y = saved.y; p.z = saved.z; p.yaw = saved.yaw; p.pitch = saved.pitch;
         p.vertical_velocity = 0.0; p.grounded = true;
     }
-    engine.mesh = engine.game->build_terrain_mesh(0, 0, 40U);
+    engine.world = std::make_unique<mineshaft::game::VoxelWorld>(seed);
+    if (!engine.world->generate()) {
+        LOGE("Procedural voxel world generation failed");
+        return;
+    }
+    if (has_save && !engine.world->restore_edits(saved.edits)) {
+        LOGE("Some saved block edits were rejected; starting from generated terrain");
+    }
+    engine.mesh = engine.world->build_mesh();
     engine.previous_frame = std::chrono::steady_clock::now();
     engine.last_save = engine.previous_frame;
     app->userData = &engine;
     app->onAppCmd = handle_command;
     app->onInputEvent = handle_input;
-    LOGI("Mineshaft Native Android client starting; seed=%llu, terrain vertices=%zu",
-         static_cast<unsigned long long>(seed), engine.mesh.size());
+    LOGI("Mineshaft Native Android client starting; seed=%llu, voxel vertices=%zu, saved edits=%zu",
+         static_cast<unsigned long long>(seed), engine.mesh.size(), engine.world->edits().size());
 
     while (true) {
         int events = 0;
@@ -488,14 +596,15 @@ extern "C" void android_main(android_app* app) {
             engine.look_yaw = engine.look_pitch = 0.0F;
             engine.jump_pending = false;
             engine.game->update(input, dt);
+            apply_block_actions(engine);
             render(engine);
             if (now - engine.last_save > std::chrono::seconds(15)) {
-                write_save(app, *engine.game);
+                write_save(app, *engine.game, *engine.world);
                 engine.last_save = now;
             }
         }
     }
-    if (engine.game) write_save(app, *engine.game);
+    if (engine.game) write_save(app, *engine.game, *engine.world);
     destroy_display(engine);
     app->userData = nullptr;
 }

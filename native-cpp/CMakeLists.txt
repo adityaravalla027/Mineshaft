@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(MineshaftNative VERSION 0.11.0 LANGUAGES CXX)
+project(MineshaftNative VERSION 0.12.0 LANGUAGES CXX)
 
 option(MINESHAFT_BUILD_TESTS "Build automated tests" ON)
 option(MINESHAFT_FETCH_CATCH2 "Fetch Catch2 when no package is installed (requires network)" OFF)
@@ -50,6 +50,7 @@ add_library(mineshaft_core STATIC
     src/world/neighborhood_snapshot.cpp
     src/world/voxel_raycast.cpp
     src/game/game_runtime.cpp
+    src/game/voxel_world.cpp
 )
 target_include_directories(mineshaft_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(mineshaft_core PUBLIC cxx_std_20)
@@ -96,6 +97,7 @@ if(MINESHAFT_BUILD_TESTS)
             tests/test_region_codec_catch2.cpp
             tests/test_region_file_catch2.cpp
             tests/test_world_manifest_catch2.cpp
+            tests/test_voxel_world_catch2.cpp
         )
         target_link_libraries(mineshaft_tests PRIVATE mineshaft_core Catch2::Catch2WithMain Threads::Threads)
         mineshaft_configure_target(mineshaft_tests)

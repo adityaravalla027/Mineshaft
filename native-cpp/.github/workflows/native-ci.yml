@@ -2,14 +2,10 @@ name: Mineshaft Native C++ CI
 
 on:
   push:
-    branches: [native-cpp20-vulkan-foundation]
-    paths:
-      - 'native-cpp/**'
-      - '.github/workflows/native-ci.yml'
+    branches: [native-android-0.12.0]
+    paths: ['native-cpp/**', '.github/workflows/native-ci.yml']
   pull_request:
-    paths:
-      - 'native-cpp/**'
-      - '.github/workflows/native-ci.yml'
+    paths: ['native-cpp/**', '.github/workflows/native-ci.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,10 +39,10 @@ jobs:
             echo "CXX=g++" >> "$GITHUB_ENV"
           fi
       - name: Configure
-        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=ON -DMINESHAFT_ENABLE_VULKAN=OFF
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=OFF -DMINESHAFT_ENABLE_VULKAN=OFF
       - name: Build
         run: cmake --build build/ci --parallel 2
       - name: Test
         run: ctest --test-dir build/ci --output-on-failure
       - name: Verify SHA-256 source manifest
-        run: python tools/verify_integrity.py integrity/sha256-v0.9.0.json
+        run: python tools/verify_integrity.py integrity/sha256-v0.12.0.json

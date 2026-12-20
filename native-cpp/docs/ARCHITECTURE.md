@@ -1,6 +1,6 @@
 # Mineshaft Native — C++20 / Vulkan Architecture Contract
 
-**Document version:** 0.11.0  
+**Document version:** 0.12.0  
 **Target:** 64-bit desktop native client + headless authoritative server  
 **Coordinate contract:** right-handed; +X east, +Y up, +Z south; one world unit = one metre = one block edge  
 **Simulation:** 20 fixed ticks/second; 50 ms per tick  

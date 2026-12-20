@@ -17,14 +17,18 @@ add_library(mineshaft_android SHARED
     "${NATIVE_ROOT}/src/generation/seed.cpp"
     "${NATIVE_ROOT}/src/generation/terrain_generator.cpp"
     "${NATIVE_ROOT}/src/game/game_runtime.cpp"
+    "${NATIVE_ROOT}/src/game/voxel_world.cpp"
     "${NATIVE_ROOT}/src/world/subchunk.cpp"
     "${NATIVE_ROOT}/src/world/chunk_column.cpp"
+    "${NATIVE_ROOT}/src/world/greedy_mesher.cpp"
+    "${NATIVE_ROOT}/src/world/neighborhood_snapshot.cpp"
+    "${NATIVE_ROOT}/src/world/voxel_raycast.cpp"
 )
 target_include_directories(mineshaft_android PRIVATE "${NATIVE_ROOT}/include")
 target_compile_options(mineshaft_android PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
 )
-target_compile_definitions(mineshaft_android PRIVATE MINESHAFT_VERSION_STRING="0.11.0")
+target_compile_definitions(mineshaft_android PRIVATE MINESHAFT_VERSION_STRING="0.12.0")
 target_link_libraries(mineshaft_android PRIVATE
     android_native_app_glue android log EGL GLESv3
 )

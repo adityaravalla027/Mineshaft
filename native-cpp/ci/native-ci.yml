@@ -2,7 +2,7 @@ name: Mineshaft Native C++ CI
 
 on:
   push:
-    branches: [native-cpp20-vulkan-foundation]
+    branches: [native-android-0.12.0]
     paths:
       - 'native-cpp/**'
       - '.github/workflows/native-ci.yml'
@@ -49,4 +49,4 @@ jobs:
       - name: Test
         run: ctest --test-dir build/ci --output-on-failure
       - name: Verify SHA-256 source manifest
-        run: python tools/verify_integrity.py integrity/sha256-v0.9.0.json
+        run: python tools/verify_integrity.py integrity/sha256-v0.12.0.json

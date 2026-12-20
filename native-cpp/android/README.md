@@ -1,19 +1,20 @@
 # Mineshaft Native Android client
 
-This is a separate Android-native C++ application. It does not package the browser app or use a WebView. Android `NativeActivity` drives a C++20 runtime, EGL and OpenGL ES 3.0 renderer, and the deterministic terrain sampler already present in the native engine.
+This is a separate Android-native C++ application. It does not package the browser app or use a WebView. Android `NativeActivity` drives the C++20 runtime, EGL and OpenGL ES 3.0 renderer.
 
-## Current playable slice (0.11.0)
+## Current playable slice (0.12.0)
 
 - Native Android `NativeActivity`, C++20 and OpenGL ES 3.0.
-- Procedural biome-colored heightfield terrain sampled by the native deterministic terrain generator.
-- First-person camera, touch movement pad (left half), touch-look (right half), and jump (tap lower-right).
-- Fixed, frame-clamped movement update with jumping and conservative heightfield step collision.
-- CRC32C-protected player/world-seed save file, written to a temporary file then renamed; autosaves every 15 seconds and on lifecycle pause/stop.
-- GLES shaders and terrain vertices are native C++; no HTML, JavaScript, browser or WebView runtime is included.
+- Deterministic 5×5 chunk-column generation using the native climate/biome/surface pipeline.
+- Inner 3×3 render window meshed through 18³ padded neighbour snapshots and the CPU greedy mesher.
+- First-person camera, touch movement (left half), camera look (right half), and jump (short tap in lower-right).
+- Short tap on the right half mines the targeted block; long press places a dirt block on the entered face, subject to a player-overlap check.
+- CRC32C-protected local save with version-1 backward reads and version-2 player/world-seed/block-edit payload; bounded to 8,192 edits and replaced through a same-directory temporary file.
+- Native GLES shaders and geometry; no HTML, JavaScript, browser or WebView runtime is included.
 
 ## Build
 
-Requirements: Android SDK, NDK 27.2.12479018, CMake 3.31.6, JDK 21 and Gradle wrapper 8.11.1.
+Requirements: Android SDK, NDK 27.2.12479018, CMake 3.31.6, JDK 21 and Gradle 8.11.1.
 
 ```bash
 cd android
@@ -21,8 +22,8 @@ gradle wrapper --gradle-version 8.11.1
 ./gradlew --no-daemon assembleDebug
 ```
 
-APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.
+APK output: `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub Actions Android workflow builds the ARM64 and ARMv7 libraries, verifies the package and signature, and installs the APK on an API 35 emulator for the smoke workflow. Physical-device certification is separate.
 
 ## Known scope boundary
 
-This is the first installable native client slice, not completion of the full commercial game. Full voxel block editing and collision, caves/structures, complete 3D density generation, cross-chunk lighting, the Vulkan backend, ECS/AI, inventory/crafting/survival, networking, audio, menus/accessibility, migration from browser saves, and device/performance certification remain later milestones. The existing CPU core remains the canonical data layer; Android currently calls its deterministic terrain sampler directly. The Vulkan renderer and complete world transaction system are not claimed as implemented.
+This is a playable native voxel vertical slice, not completion of the full commercial game. The generated/rendered world is a fixed 5×5/3×3 window; automatic camera-centred chunk streaming/recycling is not implemented. Movement still uses conservative heightfield step collision rather than swept collision against edited voxel shapes. Water is currently rendered in the opaque pass. 3D caves/aquifers/ores/structures, block drops, inventory/crafting/survival, cross-chunk incremental lighting, entities/AI, networking, audio, complete HUD/menu/accessibility, Vulkan rendering, browser-save migration and physical-device performance certification remain open. The world manifest codec remains metadata only and is not yet the complete multi-file world-save transaction.
