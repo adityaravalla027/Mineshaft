@@ -24,6 +24,7 @@ The v0.6.24 stylesheet keeps two columns in portrait, restores three columns in 
 - CSS cascade review: PASS; the landscape-specific rules now occur after the shared coarse-pointer rule.
 - Node test suite and production Vite build: NOT RUN in this session because a complete local checkout/dependency installation was unavailable.
 - Browser/device visual validation: PENDING.
+- Service worker source: unchanged to preserve the no-JavaScript-change boundary; its cache-version bump and offline upgrade lifecycle require a later dedicated JavaScript change.
 - Deployment: NOT performed.
 
 This update is a responsive UI correction, not a gameplay feature completion or a commercial-release claim.
