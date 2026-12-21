@@ -63,5 +63,46 @@
   .inventory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-/* Mobile control layout: keep the action cluster clear of the hotbar. */
-@media(pointer:coarse){#move-pad{bottom:calc(82px + env(safe-area-inset-bottom))}.touch-actions{bottom:calc(82px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,76px);gap:7px}.touch-actions button{height:44px;min-height:44px}#hotbar{bottom:max(8px,env(safe-area-inset-bottom))}}
+/* 0.6.24 — keep touch controls clear of the hotbar in both orientations. */
+@media (pointer: coarse) {
+  #move-pad { bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .touch-actions {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(2, 76px);
+    gap: 7px;
+  }
+  .touch-actions button { height: 44px; min-height: 44px; }
+  #hotbar { bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+
+/* Restore the three-column action cluster on phones held in landscape. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .touch-actions {
+    grid-template-columns: repeat(3, 70px);
+    gap: 5px;
+  }
+  .touch-actions button { height: 42px; min-height: 42px; }
+}
+
+/* Compact controls for short landscape viewports. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  #move-pad {
+    width: 104px;
+    height: 104px;
+  }
+  #move-nub { left: 30px; top: 30px; }
+  .touch-actions {
+    grid-template-columns: repeat(3, 64px);
+    gap: 4px;
+  }
+  .touch-actions button {
+    height: 38px;
+    min-height: 38px;
+    font-size: 8px;
+  }
+  .hotbar-slot {
+    width: 38px;
+    height: 40px;
+    flex-basis: 38px;
+  }
+}
