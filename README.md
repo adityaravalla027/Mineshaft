@@ -1,6 +1,6 @@
 # Mineshaft — Living Worlds
 
-Version 0.6.24 — responsive mobile control layout correction; gameplay remains on the existing v0.6.23 JavaScript core.
+Version 0.6.24 — responsive mobile control layout correction; existing v0.6.23 gameplay JavaScript core unchanged.
 
 ## 0.6.24 — mobile landscape control layout
 
@@ -9,14 +9,6 @@ Version 0.6.24 — responsive mobile control layout correction; gameplay remains
 - Added a compact layout for short landscape viewports.
 - No gameplay JavaScript, world-generation, inventory, mining, farming, entity, or persistence modules were changed.
 - The existing `index.html` selector contract remains compatible with `src/main.js` and `src/ui/hud.js`.
-
-## 0.6.23 — installable offline shell and responsive polish
-
-The browser client uses the v0.6.23 implementation baseline; this patch only changes responsive CSS and release metadata.
-
-<!-- Historical release description follows. -->
-
-## 0.6.23 — installable offline shell and responsive polish all 0.6.22 gameplay plus an installable offline app shell, same-origin asset caching, safe-area-aware touch layouts and reduced-motion support (`maati.world-port/5`). An original browser-based voxel sandbox inspired by block-building survival games, with an Indian monsoon-frontier setting.
 
 ## 0.6.23 — installable offline shell and responsive polish
 
