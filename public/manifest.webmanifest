@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "MAATI — Living Worlds",
-  "short_name": "MAATI",
+  "name": "Mineshaft — Living Worlds",
+  "short_name": "Mineshaft",
   "description": "Explore, build and survive in an original procedural voxel frontier shaped by the monsoon.",
   "start_url": "/",
   "scope": "/",
@@ -9,9 +9,22 @@
   "orientation": "any",
   "background_color": "#12241c",
   "theme_color": "#17251d",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "/icons/maati-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/maati-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/icons/maati-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/maati-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
