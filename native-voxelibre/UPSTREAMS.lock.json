@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "project": "Mineshaft",
+  "engine": {
+    "name": "Luanti",
+    "repository": "https://github.com/luanti-org/luanti.git",
+    "tag": "5.18.1",
+    "commit": "d4692a50d06084b2ad422a8c6b050693563225af",
+    "license": "LGPL-2.1-or-later"
+  },
+  "game": {
+    "name": "VoxeLibre",
+    "repository": "https://github.com/VoxeLibre/VoxeLibre.git",
+    "ref": "master",
+    "commit": "4492ce6ff8d856daa4567abe2ea689f4e7a39842",
+    "upstream_game_version": "0.93.0-SNAPSHOT",
+    "license": "GPL-3.0-or-later",
+    "status": "beta; fully playable; not feature-complete"
+  },
+  "distribution": {
+    "android_build_project": "native-voxelibre/vendor/luanti/android",
+    "bundled_game_path": "games/voxelibre",
+    "display_name": "Mineshaft (powered by VoxeLibre)",
+    "source_notices": "native-voxelibre/OPEN_SOURCE_NOTICES.md"
+  }
+}

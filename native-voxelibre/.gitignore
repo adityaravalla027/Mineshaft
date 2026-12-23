@@ -1,0 +1,5 @@
+# Temporary Android build output from the upstream engine submodule.
+vendor/luanti/android/.gradle/
+vendor/luanti/android/.cxx/
+vendor/luanti/android/app/build/
+vendor/luanti/build/

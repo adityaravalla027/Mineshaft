@@ -1,0 +1,148 @@
+name: Mineshaft Open-Source Android
+
+on:
+  push:
+    branches:
+      - mineshaft-open-source-voxelibre
+    paths:
+      - "native-voxelibre/**"
+      - ".github/workflows/mineshaft-open-source-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mineshaft-open-source-android
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build Luanti engine + VoxeLibre game APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Check out Mineshaft
+        uses: actions/checkout@v4
+
+      - name: Install build utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext zip unzip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android build packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;30.0.16248370" \
+            "cmake;3.31.6"
+
+      - name: Fetch and verify complete upstream source
+        run: python3 native-voxelibre/scripts/bootstrap_upstreams.py
+
+      - name: Prepare Mineshaft Android game bundle
+        run: python3 native-voxelibre/scripts/prepare_android.py
+
+      - name: Build Android APKs
+        working-directory: native-voxelibre/vendor/luanti/android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK packages, ABIs, signatures and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_DIR="native-voxelibre/vendor/luanti/android/app/build/outputs/apk/debug"
+          test -d "$APK_DIR"
+          ARM64="$APK_DIR/app-arm64-v8a-debug.apk"
+          X86_64="$APK_DIR/app-x86_64-debug.apk"
+          test -s "$ARM64"
+          test -s "$X86_64"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$ARM64"
+          "$APKSIGNER" verify --verbose "$X86_64"
+          "$AAPT" dump badging "$ARM64" | grep -F "package: name='net.minetest.minetest'"
+          unzip -l "$ARM64" | grep -F "lib/arm64-v8a/libluanti.so"
+          unzip -l "$X86_64" | grep -F "lib/x86_64/libluanti.so"
+          mkdir -p artifacts
+          cp "$ARM64" artifacts/Mineshaft-arm64-v8a-debug.apk
+          cp "$X86_64" artifacts/Mineshaft-x86_64-debug.apk
+          (cd artifacts && sha256sum *.apk > SHA256SUMS.txt)
+          cat artifacts/SHA256SUMS.txt
+
+      - name: Upload Mineshaft Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineshaft-VoxeLibre-Android-debug
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+  emulator-smoke:
+    name: Install and launch Mineshaft on API 35 emulator
+    runs-on: ubuntu-24.04
+    needs: build-apk
+    timeout-minutes: 45
+    steps:
+      - name: Check out Mineshaft
+        uses: actions/checkout@v4
+
+      - name: Download emulator APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Mineshaft-VoxeLibre-Android-debug
+          path: artifacts
+
+      - name: Run on API 35 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
+          script: |
+            set -euo pipefail
+            mkdir -p audit-images
+            adb install artifacts/Mineshaft-x86_64-debug.apk
+            adb logcat -c
+            adb shell am start -n net.minetest.minetest/.MainActivity
+            for i in $(seq 1 90); do
+              if adb logcat -d -s UnzipService:I | grep -Fq "Done extracting"; then
+                break
+              fi
+              sleep 2
+            done
+            adb logcat -d -s UnzipService:I MainActivity:I Luanti:I
+            adb logcat -d -s UnzipService:I | grep -F "Done extracting"
+            adb shell test -s /sdcard/Android/data/net.minetest.minetest/files/Minetest/games/voxelibre/game.conf
+            adb shell dumpsys activity activities | grep -E 'net.minetest.minetest.(MainActivity|GameActivity)'
+            sleep 12
+            adb exec-out screencap -p > audit-images/mineshaft-native-menu.png
+            test -s audit-images/mineshaft-native-menu.png
+            adb logcat -d -s Luanti:I Luanti:E '*:F' > audit-images/launch-log.txt
+
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mineshaft-VoxeLibre-Android-emulator-evidence
+          path: audit-images/*
+          if-no-files-found: warn
+          retention-days: 30
