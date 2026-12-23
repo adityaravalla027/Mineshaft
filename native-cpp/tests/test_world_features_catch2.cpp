@@ -1,4 +1,5 @@
 #include "mineshaft/game/block_registry.hpp"
+#include "mineshaft/game/crafting.hpp"
 #include "mineshaft/game/mining.hpp"
 #include "mineshaft/game/voxel_world.hpp"
 #include "mineshaft/generation/terrain_generator.hpp"
