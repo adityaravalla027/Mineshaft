@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
+      - name: Configure Git for this SHA-256 repository
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out Mineshaft
         uses: actions/checkout@v4
 
@@ -98,8 +101,6 @@ jobs:
     needs: build-apk
     timeout-minutes: 45
     steps:
-      - name: Check out Mineshaft
-        uses: actions/checkout@v4
 
       - name: Download emulator APK
         uses: actions/download-artifact@v4
