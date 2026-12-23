@@ -26,13 +26,15 @@ def ensure_checkout(name: str, url: str, ref: str, commit: str, destination: Pat
             raise RuntimeError(f"Unexpected origin for {name}: {actual_remote}")
     else:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        run(["git", "clone", "--filter=blob:none", "--no-checkout", "--branch", ref, url, str(destination)])
+        run(["git", "clone", "--filter=blob:none", "--branch", ref, url, str(destination)])
 
     actual = git_output(["git", "rev-parse", "HEAD"], destination)
     if actual != commit:
         run(["git", "fetch", "--depth=1", "origin", commit], cwd=destination)
-        run(["git", "checkout", "--detach", commit], cwd=destination)
-        actual = git_output(["git", "rev-parse", "HEAD"], destination)
+    # Always materialize the pinned tree. A filtered/no-checkout clone can have
+    # the expected HEAD while its working directory still has no source files.
+    run(["git", "checkout", "--detach", commit], cwd=destination)
+    actual = git_output(["git", "rev-parse", "HEAD"], destination)
     if actual != commit:
         raise RuntimeError(f"{name} commit mismatch: expected {commit}, got {actual}")
     print(f"Verified {name}: {actual}", flush=True)
