@@ -124,7 +124,8 @@ TEST_CASE("Android save version gates preserve the legacy block-state range") {
     CHECK(persistence::is_supported_native_save_version(1U));
     CHECK(persistence::is_supported_native_save_version(6U));
     CHECK(persistence::is_supported_native_save_version(7U));
-    CHECK_FALSE(persistence::is_supported_native_save_version(8U));
+    CHECK(persistence::is_supported_native_save_version(8U));
+    CHECK_FALSE(persistence::is_supported_native_save_version(9U));
     CHECK(persistence::is_valid_native_save_block_state(6U, 7U, 11U));
     CHECK_FALSE(persistence::is_valid_native_save_block_state(6U, 8U, 11U));
     CHECK(persistence::is_valid_native_save_block_state(7U, 10U, 11U));

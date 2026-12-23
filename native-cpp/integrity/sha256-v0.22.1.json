@@ -702,8 +702,8 @@
     },
     {
       "path": "tests/test_world_features_catch2.cpp",
-      "bytes": 6031,
-      "sha256": "262459afcb8bff2adbe7b2e1a6daecebf2477c0ba2a5e29fe639cd1f57eafe14"
+      "bytes": 6093,
+      "sha256": "f8c3aa0f63877f847bfb6a23db294c059575dc75684267f3caedbadba2271c79"
     },
     {
       "path": "tests/test_world_features_offline.cpp",
