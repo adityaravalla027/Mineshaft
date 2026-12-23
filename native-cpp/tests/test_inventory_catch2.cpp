@@ -4,6 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 using mineshaft::BlockStateId;
+using mineshaft::game::BlockDrop;
 using mineshaft::game::Inventory;
 using mineshaft::game::ItemId;
 using mineshaft::game::ItemStack;

@@ -647,8 +647,8 @@
     },
     {
       "path": "tests/test_inventory_catch2.cpp",
-      "bytes": 7117,
-      "sha256": "c404d62b83642961cbbf5358e8c12f3c71e60b1a9232d4b0dc06b23c7922efb8"
+      "bytes": 7151,
+      "sha256": "f385d27ee14a6626a46791b2eb11072be076b109abe4bc9b80dea3e31300b3e3"
     },
     {
       "path": "tests/test_lighting_reference_catch2.cpp",
