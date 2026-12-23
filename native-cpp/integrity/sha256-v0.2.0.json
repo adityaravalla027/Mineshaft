@@ -1,0 +1,257 @@
+{
+  "version": "0.2.0",
+  "algorithm": "SHA-256",
+  "scope": "All checked-in native source, headers, tests, configuration, workflows, documentation and tools. Build outputs and integrity manifests are excluded.",
+  "files": [
+    {
+      "path": ".clang-format",
+      "bytes": 268,
+      "sha256": "099d126e98a726fa13041e0f671837f9fbe65161898fce6abd6f13912297fc99"
+    },
+    {
+      "path": ".editorconfig",
+      "bytes": 227,
+      "sha256": "133d7112ba9019ee9001ce6c2145efacd2394c33b122a69bfc7b350eaa8be73b"
+    },
+    {
+      "path": ".github/workflows/native-ci.yml",
+      "bytes": 1531,
+      "sha256": "16a9ecf022267945290d3021cb428762416b2c3efc60069572e4be446499689a"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 144,
+      "sha256": "23d256615b31b12aeaaa354bb2107fbb6a2c752805b009937ad2fe5befdd6507"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 4029,
+      "sha256": "c427c6f87d9a042ef7c67e54a732aee3c6b336bd712f6bddeff571d504027b45"
+    },
+    {
+      "path": "CMakePresets.json",
+      "bytes": 2618,
+      "sha256": "6fe4b317484540922e5e34c4e40f23ee5feaefcb3c56f683b1470d27f6bcd4ea"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4213,
+      "sha256": "1ffb123e60172f1c57c741deb461b17d0b57f52a8699407eb1b1710ee6950381"
+    },
+    {
+      "path": "assets/README.md",
+      "bytes": 393,
+      "sha256": "1a380157163ae0f8a7d3ea22af2644cca2c0048761ffa48696e2d15a07a42058"
+    },
+    {
+      "path": "ci/native-ci.yml",
+      "bytes": 1531,
+      "sha256": "16a9ecf022267945290d3021cb428762416b2c3efc60069572e4be446499689a"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 36403,
+      "sha256": "c34c4a497e3853f2f0c99a27f63b2240e5da7bf6520a8ab23b53f92a05ee44c7"
+    },
+    {
+      "path": "docs/AUDIT.md",
+      "bytes": 9379,
+      "sha256": "93a31f7f52fa163aab7dd43490498bc6236982f9f052ebf7b729aab28ddc8a83"
+    },
+    {
+      "path": "docs/BUDGETS.md",
+      "bytes": 5654,
+      "sha256": "0813bedead1a9ab766d4de31e8a995a77fa6c78aa1811c7bae8bfca99d26f42d"
+    },
+    {
+      "path": "docs/DATA_LAYOUTS.md",
+      "bytes": 10019,
+      "sha256": "073a9bdda1c22f3148b1987ba8a27e7b03712b1c0d905e9873dfc16bf717bb56"
+    },
+    {
+      "path": "docs/DEPENDENCIES.md",
+      "bytes": 2923,
+      "sha256": "63340da140ecfd69db71f55c5dd51108aa9bf3ca0335c2ab448564e95ecdffd8"
+    },
+    {
+      "path": "docs/FAILURE_MODES.md",
+      "bytes": 3918,
+      "sha256": "5f3a08e8d77e484c374e24e18fd7f87c028f6743aa43c25cf33fae66de93739c"
+    },
+    {
+      "path": "docs/MILESTONE_1_CONTRACT.md",
+      "bytes": 4850,
+      "sha256": "cfd60e857c74c233152e9efe65a4b0593059d5cfdd95149fe95dd0890694408b"
+    },
+    {
+      "path": "docs/MILESTONE_2_FOUNDATION.md",
+      "bytes": 6121,
+      "sha256": "77a3c5e369267ab34a7f731af4f4e64843296c740ec3d2f0b7c9d5393dec5822"
+    },
+    {
+      "path": "docs/PROMPT_MILESTONE_1.md",
+      "bytes": 5792,
+      "sha256": "b30019b86a68ecda1585cb46c9f3879ab0ac037e8a8eb5402c1583def2024899"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "bytes": 2620,
+      "sha256": "f8314fcf4869f6386c3f46bf364e14b307846612aacb8616304634650a0c7379"
+    },
+    {
+      "path": "include/mineshaft/core/simulation_clock.hpp",
+      "bytes": 2611,
+      "sha256": "40f9494527dc702d33fd715d63561a80621d8775bf050a8fd091fd1c1771f2a9"
+    },
+    {
+      "path": "include/mineshaft/core/types.hpp",
+      "bytes": 863,
+      "sha256": "4ec9e483c9fcc18dfcad7067296f2e198accfa8421081d3c831a0b6a504c5d6d"
+    },
+    {
+      "path": "include/mineshaft/core/world_origin.hpp",
+      "bytes": 1150,
+      "sha256": "8d824fbf3b6d45f6d32d3dca66bc079dc8dc21c9cd8a3e6ad46d7356d86f56a9"
+    },
+    {
+      "path": "include/mineshaft/generation/seed.hpp",
+      "bytes": 1935,
+      "sha256": "460ff52f775a1ebf02ecbd620f4e49b412294b950fba29acd1d3127ed351c11f"
+    },
+    {
+      "path": "include/mineshaft/items/README.md",
+      "bytes": 435,
+      "sha256": "9c2ee85e35cc4204dc7d45367b4bab918ef252ff2c30c35d0394e11dd93c4bfb"
+    },
+    {
+      "path": "include/mineshaft/jobs/README.md",
+      "bytes": 469,
+      "sha256": "fb89199a627af35807df38a1d22a0e6872876061896ae410569dcc012acb6c3e"
+    },
+    {
+      "path": "include/mineshaft/memory/README.md",
+      "bytes": 466,
+      "sha256": "f364f124293b27c91d4eec2c92f248f4b2a38b06a2cdccb265722f49352ebd0b"
+    },
+    {
+      "path": "include/mineshaft/network/packet_header.hpp",
+      "bytes": 1569,
+      "sha256": "e0c095b3a34e850611a5ebdfc2ebe5d9afde1fb23dd8646bff2e231fd49c07bd"
+    },
+    {
+      "path": "include/mineshaft/platform/README.md",
+      "bytes": 337,
+      "sha256": "8f39247fe40e2ac478cd2c09f35f9760e20e3336c2a69332cdf7db5042e8c035"
+    },
+    {
+      "path": "include/mineshaft/render/staging_ring.hpp",
+      "bytes": 3054,
+      "sha256": "7462c5b016250925b8f8daaaa9e153a2d1412ae09832059ba4849abf5f17f529"
+    },
+    {
+      "path": "include/mineshaft/world/coordinates.hpp",
+      "bytes": 1950,
+      "sha256": "76fb7be86cfba9a5dd34794c099d3f80830f910d4d1c3b4f151fd6352010f080"
+    },
+    {
+      "path": "include/mineshaft/world/greedy_mesher.hpp",
+      "bytes": 5573,
+      "sha256": "df3b4c08d74f666341d0438d8aec0e571f55eaae7618e253d2889834d9d6fc5c"
+    },
+    {
+      "path": "include/mineshaft/world/subchunk.hpp",
+      "bytes": 3990,
+      "sha256": "438a8f93c987f478d1293fe3ee35a636336d22932af08b5f5b7c338b1c1acbca"
+    },
+    {
+      "path": "include/mineshaft/world/voxel_raycast.hpp",
+      "bytes": 965,
+      "sha256": "1f14318027d97c08026ce6c26127e6be0c9b7c0a03d44638b80e5f139ed47f31"
+    },
+    {
+      "path": "shaders/README.md",
+      "bytes": 416,
+      "sha256": "7516c6d0756bbf8c393013c6b8e918703ae3f1b90ad6fb7df7138a853196e9c4"
+    },
+    {
+      "path": "src/core/simulation_clock.cpp",
+      "bytes": 213,
+      "sha256": "993863e5dd431da5a2701a9e1737077a7907a32f69fb5a3dd42f83074eef0290"
+    },
+    {
+      "path": "src/core/world_origin.cpp",
+      "bytes": 3351,
+      "sha256": "6bf9888acb1cb0d2ca416d7195ace90e9bfdd13a8f6b280fcb1775c2db8b1480"
+    },
+    {
+      "path": "src/generation/seed.cpp",
+      "bytes": 1282,
+      "sha256": "233952f13a117a4cec2a36122908c287e131ad15b201a5e9c8fccb7e05935a0c"
+    },
+    {
+      "path": "src/main.cpp",
+      "bytes": 1317,
+      "sha256": "cdc7b9fc87babbf587eed8920dd646b3490c574a7d9ba7d81dc526552763a54b"
+    },
+    {
+      "path": "src/render/staging_ring.cpp",
+      "bytes": 6561,
+      "sha256": "bde030566fb9b990877b04f9cf0d5b999623ade70f8e9ceac1a6db85f51bed6b"
+    },
+    {
+      "path": "src/world/coordinates.cpp",
+      "bytes": 1461,
+      "sha256": "83eac796e862ef3bd6d93171471b171e7cba5c4f3ed6aacc6b172c09cd12be94"
+    },
+    {
+      "path": "src/world/greedy_mesher.cpp",
+      "bytes": 8299,
+      "sha256": "1d272a255d68b62d0fc37613c653cf969dd33b5f9c7e55a4c2787b0a20ce76e3"
+    },
+    {
+      "path": "src/world/subchunk.cpp",
+      "bytes": 8950,
+      "sha256": "5f406df825d44110f495e96cd8dfb1fe9d1541c57d5538957ce78c9fde5ed249"
+    },
+    {
+      "path": "src/world/voxel_raycast.cpp",
+      "bytes": 4554,
+      "sha256": "d4f680008a85b59052761e393dfce38f4bf3fd2c50ab858967bb81abc2c8f3c5"
+    },
+    {
+      "path": "tests/test_milestone1_catch2.cpp",
+      "bytes": 5967,
+      "sha256": "e6d1f5faba8c45b14eab4d4e139d5ef9b6318c0f2ce630980dbfe046944414e5"
+    },
+    {
+      "path": "tests/test_milestone1_offline.cpp",
+      "bytes": 20695,
+      "sha256": "b531fd80c0266ced788c071fec91a99425e0618e695b24c1ba3d6e1fb3a5ab54"
+    },
+    {
+      "path": "tests/test_render_foundation_catch2.cpp",
+      "bytes": 6016,
+      "sha256": "f6017b2d181d4bf49500944bd17f701a9dc6b2362fd21d14d52d229ba4fa33b9"
+    },
+    {
+      "path": "tests/test_world_foundation_catch2.cpp",
+      "bytes": 4357,
+      "sha256": "e7f648aa972a4a8bfc8388905ff7cf044ed58aa28ead9e29d340d28039e3d038"
+    },
+    {
+      "path": "tools/verify_integrity.py",
+      "bytes": 3165,
+      "sha256": "b52e1d092f375a719139e20bd9335fae8fe514abf150ce2c2ef3bb76f4eb02a6"
+    },
+    {
+      "path": "vcpkg-configuration.json",
+      "bytes": 180,
+      "sha256": "f26736194c23e2e9bdc7565ddcdfae50301502bd7f4c93db3253b9b8a666ebf5"
+    },
+    {
+      "path": "vcpkg.json",
+      "bytes": 466,
+      "sha256": "2b70781e36785be7390589b6866064cc4b8149a53899c173733bccb75832bdb6"
+    }
+  ]
+}

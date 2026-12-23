@@ -1,0 +1,58 @@
+name: Mineshaft Native C++ CI
+
+on:
+  push:
+    branches: [native-android-0.22.1]
+    paths:
+      - 'native-cpp/**'
+      - '.github/workflows/native-ci.yml'
+  pull_request:
+    paths:
+      - 'native-cpp/**'
+      - '.github/workflows/native-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.compiler }} / ${{ matrix.build_type }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        build_type: [Debug, Release]
+    defaults:
+      run:
+        working-directory: native-cpp
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: native-android-0.22.1
+      - name: Configure SHA-256 Git object format for subsequent Git operations
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Select compiler
+        shell: bash
+        run: |
+          if [[ "${{ matrix.compiler }}" == "clang" ]]; then
+            echo "CC=clang" >> "$GITHUB_ENV"
+            echo "CXX=clang++" >> "$GITHUB_ENV"
+          else
+            echo "CC=gcc" >> "$GITHUB_ENV"
+            echo "CXX=g++" >> "$GITHUB_ENV"
+          fi
+      - name: Configure
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMINESHAFT_BUILD_TESTS=ON -DMINESHAFT_FETCH_CATCH2=ON -DMINESHAFT_ENABLE_VULKAN=OFF
+      - name: Build
+        run: cmake --build build/ci --parallel 2
+      - name: Test
+        run: ctest --test-dir build/ci --output-on-failure
+      - name: Verify SHA-256 source manifest
+        run: python tools/verify_integrity.py integrity/sha256-v0.22.1.json
