@@ -28,13 +28,35 @@ struct ChunkNeighborhoodView final {
     }
 };
 
+using ChunkSnapshotColumnArray =
+    std::array<const ChunkColumn*, kNeighborhoodColumnCount>;
+using ChunkSnapshotRevisionArray =
+    std::array<std::uint32_t, kNeighborhoodSectionCount>;
+
 struct ChunkSnapshotStamp final {
     ChunkPos center{};
     std::uint8_t section_y{};
-    std::array<const ChunkColumn*, kNeighborhoodColumnCount> columns{};
-    std::array<std::uint32_t, kNeighborhoodSectionCount> section_revisions{};
+    ChunkSnapshotColumnArray columns{};
+    ChunkSnapshotRevisionArray section_revisions{};
 };
-static_assert(sizeof(ChunkSnapshotStamp) == 16U + 1U + 7U + 9U * sizeof(void*) + 9U * 24U * sizeof(std::uint32_t));
+
+// Pointer alignment differs across Android ABIs: the stamp is 960 bytes on
+// 64-bit targets and 920 bytes on ARMv7. Keep the member offsets explicit
+// without assuming that the section byte is followed by seven padding bytes.
+inline constexpr std::size_t kChunkSnapshotStampColumnsOffset =
+    ((sizeof(ChunkPos) + sizeof(std::uint8_t)
+      + alignof(ChunkSnapshotColumnArray) - 1U)
+     / alignof(ChunkSnapshotColumnArray)) * alignof(ChunkSnapshotColumnArray);
+static_assert(offsetof(ChunkSnapshotStamp, center) == 0U);
+static_assert(offsetof(ChunkSnapshotStamp, section_y) == sizeof(ChunkPos));
+static_assert(offsetof(ChunkSnapshotStamp, columns) == kChunkSnapshotStampColumnsOffset);
+static_assert(sizeof(ChunkSnapshotColumnArray)
+              == kNeighborhoodColumnCount * sizeof(const ChunkColumn*));
+static_assert(offsetof(ChunkSnapshotStamp, section_revisions)
+              == kChunkSnapshotStampColumnsOffset + sizeof(ChunkSnapshotColumnArray));
+static_assert(sizeof(ChunkSnapshotStamp)
+              == kChunkSnapshotStampColumnsOffset + sizeof(ChunkSnapshotColumnArray)
+                 + sizeof(ChunkSnapshotRevisionArray));
 
 enum class SnapshotBuildError : std::uint8_t {
     None = 0U,

@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 55106,
-      "sha256": "5081977a9bf37b25653eb3dd7f425e21f8d82588892875498d41a7b6001cdc8e"
+      "bytes": 55146,
+      "sha256": "88e606af959244883c29dcb1d639996ebe7e3b512a74676e4ba1b33ba7516a7f"
     },
     {
       "path": "docs/AUDIT.md",
@@ -192,8 +192,8 @@
     },
     {
       "path": "docs/MILESTONE_3_1_NEIGHBOR_SNAPSHOT.md",
-      "bytes": 5392,
-      "sha256": "1ef895c32b27ce3b76b587bc54d3a015c1f129bc505733e5e5616236b029f0eb"
+      "bytes": 5493,
+      "sha256": "dc2934facf7ede0ab4b9d0992b9bf72d095cda3e837f46ee1581a998afd0db36"
     },
     {
       "path": "docs/MILESTONE_4_1_WORLDGEN_BOOTSTRAP.md",
@@ -432,8 +432,8 @@
     },
     {
       "path": "include/mineshaft/world/neighborhood_snapshot.hpp",
-      "bytes": 2874,
-      "sha256": "dfa999b2c70ed7fc092ae5e5963b5cf4f330a5e0e0bb1ea16c65da95b63b6e0a"
+      "bytes": 4032,
+      "sha256": "9a73de4ccf5ebbafa81fe86fd5486557fc707c3356b4433b02113ee9ea03c3ce"
     },
     {
       "path": "include/mineshaft/world/stable_hash.hpp",

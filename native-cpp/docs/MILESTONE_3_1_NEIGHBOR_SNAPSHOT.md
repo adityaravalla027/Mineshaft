@@ -30,7 +30,7 @@ For snapshot coordinates `sx,sy,sz ∈ [0,17]`:
 - Vertical coordinates are mapped across the 24 sections. Values outside world Y `[-64,319]` are air, so bottom halo Y=-65 and top halo Y=320 are air.
 - All block IDs are read in canonical `uint16_t` form through `SubChunk::get()`. Palette representation does not affect the snapshot.
 
-`ChunkSnapshotStamp` records center position, requested section, all nine column pointer identities and 216 section revisions. On the required 64-bit ABI its size is 960 bytes. `is_chunk_snapshot_current()` rejects any pointer replacement, neighbour load/unload, invalid coordinate, or any section revision change. This is intentionally conservative: an edit in a vertically unrelated section of one of the nine columns may cause a harmless remesh.
+`ChunkSnapshotStamp` records center position, requested section, all nine column pointer identities and 216 section revisions. Its size is ABI-dependent: 960 bytes on 64-bit targets and 920 bytes on the supported 32-bit ARMv7 ABI. `is_chunk_snapshot_current()` rejects any pointer replacement, neighbour load/unload, invalid coordinate, or any section revision change. This is intentionally conservative: an edit in a vertically unrelated section of one of the nine columns may cause a harmless remesh.
 
 ## Concurrency and lifetime rules
 
@@ -49,7 +49,7 @@ The revision fields are 32-bit counters owned by `SubChunk`; practical wraparoun
 | `NeighborCoordinateMismatch` | non-null pointer is not the exact expected adjacent column, or expected coordinate overflows int64 | Snapshot and stamp unchanged |
 | `SourceChangedDuringBuild` | before/after section revision arrays differ | Snapshot and stamp unchanged |
 
-The snapshot builder does not allocate dynamically. Its temporary footprint is one 23,360-byte aligned `ChunkSnapshot18` plus one 960-byte stamp and one 864-byte revision scratch array.
+The snapshot builder does not allocate dynamically. Its temporary footprint is one 23,360-byte aligned `ChunkSnapshot18` plus one ABI-dependent stamp (960 bytes on 64-bit, 920 bytes on ARMv7) and one 864-byte revision scratch array.
 
 ## Regression coverage
 
