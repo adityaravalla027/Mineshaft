@@ -133,32 +133,6 @@ bool Inventory::remove(ItemId item, std::uint16_t count_to_remove) noexcept {
     return remaining == 0U;
 }
 
-bool Inventory::remove_from_slot(std::size_t slot_index, std::uint16_t count_to_remove,
-                                 ItemStack& removed) noexcept {
-    removed = ItemStack{};
-    if (slot_index >= slots_.size() || count_to_remove == 0U) return false;
-    auto& slot = slots_[slot_index];
-    if (slot.item == ItemId::None || slot.count < count_to_remove ||
-        maximum_durability(slot.item) != 0U || slot.durability != 0U) return false;
-    removed = ItemStack{slot.item, count_to_remove, 0U};
-    slot.count = static_cast<std::uint16_t>(slot.count - count_to_remove);
-    if (slot.count == 0U) slot = ItemStack{};
-    return true;
-}
-
-bool Inventory::add_to_slot(std::size_t slot_index, ItemId item,
-                            std::uint16_t count_to_add) noexcept {
-    if (slot_index >= slots_.size() || !valid_item(item) || count_to_add == 0U ||
-        maximum_durability(item) != 0U) return false;
-    auto& slot = slots_[slot_index];
-    if (slot.item != ItemId::None && slot.item != item) return false;
-    const auto current = slot.item == ItemId::None ? 0U : slot.count;
-    const auto maximum = maximum_stack_size(item);
-    if (maximum == 0U || count_to_add > maximum - current) return false;
-    slot = ItemStack{item, static_cast<std::uint16_t>(current + count_to_add), 0U};
-    return true;
-}
-
 bool Inventory::consume_selected(std::uint16_t count_to_remove) noexcept {
     if (count_to_remove == 0U || slots_[selected_slot_].item == ItemId::None ||
         slots_[selected_slot_].count < count_to_remove) return false;

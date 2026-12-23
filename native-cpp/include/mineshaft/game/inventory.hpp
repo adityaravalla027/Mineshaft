@@ -64,11 +64,6 @@ public:
     void reset_sandbox_loadout() noexcept;
     [[nodiscard]] bool add(ItemId item, std::uint16_t count = 1U) noexcept;
     [[nodiscard]] bool remove(ItemId item, std::uint16_t count = 1U) noexcept;
-    // Slot-addressed stack operations used by crafting UI transactions.
-    [[nodiscard]] bool remove_from_slot(std::size_t slot, std::uint16_t count,
-                                        ItemStack& removed) noexcept;
-    [[nodiscard]] bool add_to_slot(std::size_t slot, ItemId item,
-                                   std::uint16_t count) noexcept;
     [[nodiscard]] bool consume_selected(std::uint16_t count = 1U) noexcept;
     [[nodiscard]] ToolDamageResult damage_selected_tool(std::uint16_t amount = 1U) noexcept;
     [[nodiscard]] bool select(std::size_t slot) noexcept;
