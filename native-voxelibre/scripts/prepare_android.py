@@ -59,7 +59,7 @@ def main() -> int:
         patch_lines = [
             "        // Mineshaft bundle: VoxeLibre",
             "        copy {",
-            '            from new File(projRoot.parentFile, "voxelibre")',
+            '            from new File(new File(projRoot).parentFile, "voxelibre")',
             '            into new File(assetsFolder, "games/voxelibre")',
             '            exclude "**/.git/**", "**/.github/**"',
             "        }",

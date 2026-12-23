@@ -28,6 +28,12 @@ jobs:
       - name: Check out Mineshaft
         uses: actions/checkout@v4
 
+      - name: Validate Mineshaft packaging scripts
+        run: |
+          python3 -m py_compile native-voxelibre/scripts/bootstrap_upstreams.py native-voxelibre/scripts/prepare_android.py
+          test "$(git rev-parse --show-object-format)" = "sha256"
+
+
       - name: Install build utilities
         run: |
           sudo apt-get update
