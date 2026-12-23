@@ -5,9 +5,9 @@ This is the native Android replacement foundation for the earlier hand-built Min
 Mineshaft now uses two complete upstream projects as its actual game source:
 
 - **Luanti 5.18.1** — the C++ voxel engine and its maintained Android application.
-- **VoxeLibre** —  a Minecraft-inspired survival sandbox game that runs on Luanti.
+- **VoxeLibre** — a Minecraft-inspired survival sandbox game that runs on Luanti.
 
-the pinned commits are recorded in `UPSTRAMS.lock.json`. `scripts/bootstrap_upstreams.py` fetches the complete upstream repositories and verifies those exact commits before building. This is intentionally not a tiny demo or a reimplementation of a few Minecraft mechanics.
+The pinned commits are recorded in `UPSTREAMS.lock.json`. `scripts/bootstrap_upstreams.py` fetches the complete upstream repositories and verifies those exact commits before building. This is intentionally not a tiny demo or a reimplementation of a few Minecraft mechanics.
 
 ## What the base game includes
 
