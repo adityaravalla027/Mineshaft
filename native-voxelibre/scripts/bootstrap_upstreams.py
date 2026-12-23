@@ -26,7 +26,11 @@ def ensure_checkout(name: str, url: str, ref: str, commit: str, destination: Pat
             raise RuntimeError(f"Unexpected origin for {name}: {actual_remote}")
     else:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        run(["git", "clone", "--filter=blob:none", "--branch", ref, url, str(destination)])
+        run(["git", "clone", "--object-format=sha1", "--filter=blob:none", "--branch", ref, url, str(destination)])
+
+    object_format = git_output(["git", "rev-parse", "--show-object-format"], destination)
+    if object_format != "sha1":
+        raise RuntimeError(f"{name} must use upstream SHA-1 objects, found {object_format}")
 
     actual = git_output(["git", "rev-parse", "HEAD"], destination)
     if actual != commit:
