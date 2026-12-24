@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import struct
 import subprocess
@@ -101,11 +102,14 @@ def main() -> int:
         raise RuntimeError("Unexpected Luanti Java namespace; refusing to change JNI package layout")
 
     if "// Mineshaft bundle: VoxeLibre" not in gradle:
-        anchor = (
-            '\\t\\tcopy {\\n'
-            '\\t\\t\\tfrom "%%LOCALE%%" into "%%ASSETS%%/locale"\\n'
-            '\\t\\t}'
-        ).replace("%%LOCALE%%", "$" + "{localeFolder}").replace("%%ASSETS%%", "$" + "{assetsFolder}")
+        anchor_pattern = re.compile(
+            r'\t\tcopy \{\n'
+            r'\t\t\tfrom "\$\{localeFolder\}" into "\$\{assetsFolder\}/locale"\n'
+            r'\t\t\}'
+        )
+        anchors = list(anchor_pattern.finditer(gradle))
+        if len(anchors) != 1:
+            raise RuntimeError(f"Expected one Android asset-copy anchor, found {len(anchors)}")
         patch_lines = [
             "        // Mineshaft bundle: VoxeLibre",
             "        copy {",
@@ -130,12 +134,9 @@ def main() -> int:
             '            "UTF-8"',
             "        )",
         ]
-        gradle = replace_once(
-            gradle,
-            anchor,
-            anchor + "\n" + "\n".join(patch_lines),
-            "Android asset-copy",
-        )
+        insertion = "\n" + "\n".join(patch_lines)
+        anchor_end = anchors[0].end()
+        gradle = gradle[:anchor_end] + insertion + gradle[anchor_end:]
     gradle_file.write_text(gradle, encoding="utf-8")
 
     manifest_file = luanti / "android/app/src/main/AndroidManifest.xml"
