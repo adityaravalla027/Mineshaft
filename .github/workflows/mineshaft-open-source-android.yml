@@ -114,6 +114,10 @@ jobs:
     runs-on: ubuntu-24.04
     needs: build-apk
     timeout-minutes: 45
+    # The hosted Linux runner has no KVM accelerator. Android Emulator 37
+    # refuses to start with -accel off unless TCG is explicitly enabled.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
 
       - name: Download emulator APK
