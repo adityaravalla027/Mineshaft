@@ -19,6 +19,9 @@
   },
   "distribution": {
     "android_build_project": "native-voxelibre/vendor/luanti/android",
+    "android_application_id": "io.github.adityaravalla027.mineshaft",
+    "android_java_namespace": "net.minetest.minetest",
+    "launcher_icon": "native-voxelibre/assets/mineshaft-launcher.png",
     "bundled_game_path": "games/voxelibre",
     "display_name": "Mineshaft (powered by VoxeLibre)",
     "source_notices": "native-voxelibre/OPEN_SOURCE_NOTICES.md"

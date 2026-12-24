@@ -33,9 +33,8 @@ jobs:
 
       - name: Validate Mineshaft packaging scripts
         run: |
-          python3 -m py_compile native-voxelibre/scripts/bootstrap_upstreams.py native-voxelibre/scripts/prepare_android.py
+          python3 -m py_compile native-voxelibre/scripts/bootstrap_upstreams.py native-voxelibre/scripts/prepare_android.py native-voxelibre/scripts/verify_apk.py
           test "$(git rev-parse --show-object-format)" = "sha256"
-
 
       - name: Install build utilities
         run: |
@@ -76,7 +75,7 @@ jobs:
         working-directory: native-voxelibre/vendor/luanti/android
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Verify APK packages, ABIs, signatures and checksums
+      - name: Verify APK packages, ABIs, signatures, icon and complete game bundle
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +91,10 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$ARM64"
           "$APKSIGNER" verify --verbose "$X86_64"
-          "$AAPT" dump badging "$ARM64" | grep -F "package: name='net.minetest.minetest'"
+          "$AAPT" dump badging "$ARM64" | grep -F "package: name='io.github.adityaravalla027.mineshaft'"
+          "$AAPT" dump badging "$ARM64" | grep -F "application-label:'Mineshaft'"
+          python3 native-voxelibre/scripts/verify_apk.py "$ARM64" arm64-v8a
+          python3 native-voxelibre/scripts/verify_apk.py "$X86_64" x86_64
           unzip -l "$ARM64" | grep -F "lib/arm64-v8a/libluanti.so"
           unzip -l "$X86_64" | grep -F "lib/x86_64/libluanti.so"
           mkdir -p artifacts
@@ -114,12 +116,10 @@ jobs:
     runs-on: ubuntu-24.04
     needs: build-apk
     timeout-minutes: 45
-    # The hosted Linux runner has no KVM accelerator. Android Emulator 37
-    # refuses to start with -accel off unless TCG is explicitly enabled.
+    # GitHub-hosted Linux has no KVM. TCG enables software CPU emulation.
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
-
       - name: Download emulator APK
         uses: actions/download-artifact@v4
         with:
@@ -137,25 +137,43 @@ jobs:
           cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
           script: |
-            set -euo pipefail
+            set -eu
+            APP_ID="io.github.adityaravalla027.mineshaft"
+            GAME_DIR="/sdcard/Android/data/$APP_ID/files/Mineshaft/games/voxelibre"
             mkdir -p audit-images
             adb install artifacts/Mineshaft-x86_64-debug.apk
             adb logcat -c
-            adb shell am start -n net.minetest.minetest/.MainActivity
-            for i in $(seq 1 90); do
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            extracted=0
+            for i in $(seq 1 300); do
               if adb logcat -d -s UnzipService:I | grep -Fq "Done extracting"; then
+                extracted=1
                 break
               fi
               sleep 2
             done
-            adb logcat -d -s UnzipService:I MainActivity:I Luanti:I
-            adb logcat -d -s UnzipService:I | grep -F "Done extracting"
-            adb shell test -s /sdcard/Android/data/net.minetest.minetest/files/Minetest/games/voxelibre/game.conf
-            adb shell dumpsys activity activities | grep -E 'net.minetest.minetest.(MainActivity|GameActivity)'
-            sleep 12
+            if [ "$extracted" -ne 1 ]; then
+              echo "Mineshaft first-run asset extraction did not complete."
+              adb logcat -d -s UnzipService:I MainActivity:I AndroidRuntime:E
+              exit 1
+            fi
+            adb shell test -s "$GAME_DIR/game.conf"
+            adb shell test -s "$GAME_DIR/LEGAL.md"
+            adb shell test -s "$GAME_DIR/CREDITS.md"
+            adb shell test -s "$GAME_DIR/MINESHAFT-OPEN-SOURCE-NOTICES.txt"
+            adb shell test -s "$GAME_DIR/mods/CORE/mcl_worlds/init.lua"
+            adb shell pidof "$APP_ID" >/dev/null
+            ACTIVITY_DUMP="$(adb shell dumpsys activity activities)"
+            printf '%s\n' "$ACTIVITY_DUMP" | grep -F "net.minetest.minetest.GameActivity"
+            sleep 8
             adb exec-out screencap -p > audit-images/mineshaft-native-menu.png
             test -s audit-images/mineshaft-native-menu.png
-            adb logcat -d -s Luanti:I Luanti:E '*:F' > audit-images/launch-log.txt
+            test "$(wc -c < audit-images/mineshaft-native-menu.png)" -gt 2048
+            adb logcat -d > audit-images/launch-log.txt
+            if grep -E "FATAL EXCEPTION|Fatal signal" audit-images/launch-log.txt; then
+              echo "Android runtime reported a fatal crash during launch."
+              exit 1
+            fi
 
       - name: Upload emulator evidence
         if: always()
